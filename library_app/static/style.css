@@ -31,3 +31,19 @@ button { border: 0; border-radius: 6px; background: #b54719; color: #fff; cursor
 .demo-note { padding: .75rem; background: #fff3cd; border-left: 4px solid #d39e00; }
 .flash { padding: .75rem; border-radius: 6px; }
 .flash.error { background: #f8d7da; color: #721c24; }
+.catalog-search { display: grid; gap: 1rem; }
+.search-form { display: grid; gap: .5rem; }
+.search-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; }
+.table-scroll { overflow-x: auto; }
+.catalog-table { width: 100%; border-collapse: collapse; background: #fff; }
+.catalog-table th, .catalog-table td { padding: .75rem; border-bottom: 1px solid #ddd; text-align: left; }
+.catalog-table th { background: #e9eef3; }
+.result-summary { color: #4a5568; }
+.empty-state { padding: 1rem; border-left: 4px solid #5b7083; background: #fff; }
+.pagination { display: flex; gap: 1rem; }
+.pagination a { color: #8f3515; font-weight: 600; }
+
+@media (max-width: 600px) {
+  .search-controls { grid-template-columns: 1fr; }
+  .session-info { flex-wrap: wrap; justify-content: flex-end; }
+}

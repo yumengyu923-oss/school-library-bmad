@@ -30,6 +30,8 @@ uv run flask --app library_app run --debug
 
 数据库初始化命令可以重复执行，不会删除已有数据，也不会创建重复演示账户。
 
+登录后首页提供书目检索：题名和作者支持大小写无关的部分匹配，完整 ISBN 会先移除空格和连字符再精确匹配；空查询显示每页最多 20 条的书目列表。初始化会加入 8 条明确标注的课程演示书目。
+
 ## 测试
 
 ```powershell
@@ -37,6 +39,14 @@ uv run pytest -q
 ```
 
 测试数据库创建在 pytest 临时目录中，不会写入 `instance/library.db`。
+
+复现书目检索性能证据：
+
+```powershell
+uv run python scripts/benchmark_search.py
+```
+
+脚本使用临时数据库生成 5,000 条数据，预热后执行 100 次登录态 HTTP 检索，并将环境、测量方法和最近秩 p95 写入 `_bmad-output/implementation-artifacts/search-performance-report.md`；不会修改演示数据库。
 
 ## AI 使用声明
 

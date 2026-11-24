@@ -1,8 +1,54 @@
 {% extends 'base.html' %}
 
+{% block title %}检索书目 · 学校图书馆{% endblock %}
+
 {% block content %}
-  <section>
-    <h1>欢迎进入学校图书馆</h1>
-    <p>身份验证已完成。书目检索将在 Story 1.3 中接入此页面。</p>
+  <section class="catalog-search">
+    <h1>检索学校图书馆书目</h1>
+    <form method="get" class="search-form" role="search">
+      <label for="q">题名、作者或完整 ISBN</label>
+      <div class="search-controls">
+        <input id="q" name="q" value="{{ result_page.query }}" placeholder="例如：数据库、Demo Author、978-7-300-00002-2">
+        <button type="submit">检索</button>
+      </div>
+    </form>
+
+    {% if result_page.items %}
+      <p class="result-summary">第 {{ result_page.page }} 页，本页 {{ result_page.items|length }} 条书目</p>
+      <div class="table-scroll">
+        <table class="catalog-table">
+          <thead>
+            <tr><th scope="col">题名</th><th scope="col">作者</th><th scope="col">ISBN</th></tr>
+          </thead>
+          <tbody>
+            {% for book in result_page.items %}
+              <tr data-book-id="{{ book['id'] }}">
+                <td>{{ book['title'] }}</td>
+                <td>{{ book['author'] }}</td>
+                <td>{{ book['isbn'] }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif result_page.page > 1 %}
+      <p class="empty-state">本页没有书目，请返回较早的页面。</p>
+    {% elif result_page.query %}
+      <p class="empty-state">没有找到与“{{ result_page.query }}”匹配的书目。</p>
+    {% else %}
+      <p class="empty-state">图书馆目前暂无书目。</p>
+    {% endif %}
+
+    <nav class="pagination" aria-label="书目分页">
+      {% if result_page.has_previous %}
+        <a href="{{ url_for('main.index', q=result_page.query, page=result_page.page - 1) }}">上一页</a>
+      {% endif %}
+      {% if result_page.has_next %}
+        <a href="{{ url_for('main.index', q=result_page.query, page=result_page.page + 1) }}">下一页</a>
+      {% endif %}
+      {% if not result_page.items and result_page.page > 1 %}
+        <a href="{{ url_for('main.index', q=result_page.query, page=1) }}">返回第一页</a>
+      {% endif %}
+    </nav>
   </section>
 {% endblock %}

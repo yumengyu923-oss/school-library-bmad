@@ -36,7 +36,7 @@ def test_admin_can_log_in(client, app):
     assert response.status_code == 302
     page = client.get("/")
     assert page.status_code == 200
-    assert "欢迎进入学校图书馆" in page.get_data(as_text=True)
+    assert "检索学校图书馆书目" in page.get_data(as_text=True)
     assert "admin（管理员）" in page.get_data(as_text=True)
 
     with app.app_context():

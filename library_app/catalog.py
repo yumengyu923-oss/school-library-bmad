@@ -1,0 +1,103 @@
+from __future__ import annotations
+
+import re
+import sqlite3
+from dataclasses import dataclass
+
+PAGE_SIZE = 20
+_MAX_SQLITE_INTEGER = 2**63 - 1
+_ISBN_10 = re.compile(r"[0-9]{9}[0-9X]")
+_ISBN_13 = re.compile(r"[0-9]{13}")
+_EMPTY_QUERY_SQL = """
+    SELECT id, title, author, isbn
+    FROM books
+    ORDER BY search_title ASC, id ASC
+    LIMIT ? OFFSET ?
+"""
+_ISBN_QUERY_SQL = """
+    SELECT id, title, author, isbn
+    FROM books
+    WHERE normalized_isbn = ?
+    ORDER BY search_title ASC, id ASC
+    LIMIT ? OFFSET ?
+"""
+_TEXT_QUERY_SQL = """
+    SELECT id, title, author, isbn
+    FROM books
+    WHERE search_title LIKE ? ESCAPE '\\'
+       OR search_author LIKE ? ESCAPE '\\'
+    ORDER BY search_title ASC, id ASC
+    LIMIT ? OFFSET ?
+"""
+
+
+@dataclass(frozen=True)
+class BookSearchPage:
+    items: list[sqlite3.Row]
+    query: str
+    page: int
+    has_previous: bool
+    has_next: bool
+
+
+def fold_search_text(value: str) -> str:
+    return value.casefold()
+
+
+def normalize_isbn(value: str) -> str:
+    return "".join(
+        character
+        for character in value
+        if character != "-" and not character.isspace()
+    ).upper()
+
+
+def is_complete_isbn_query(value: str) -> bool:
+    normalized = normalize_isbn(value)
+    return bool(_ISBN_10.fullmatch(normalized) or _ISBN_13.fullmatch(normalized))
+
+
+def normalize_page(value: str | int | None) -> int:
+    try:
+        page = int(value) if value is not None else 1
+    except (TypeError, ValueError):
+        return 1
+    return page if page >= 1 else 1
+
+
+def _escape_like_literal(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def search_books(
+    connection: sqlite3.Connection,
+    query: str | None = None,
+    page: str | int | None = 1,
+) -> BookSearchPage:
+    cleaned_query = (query or "").strip()
+    normalized_page = normalize_page(page)
+    offset = (normalized_page - 1) * PAGE_SIZE
+
+    if offset > _MAX_SQLITE_INTEGER:
+        return BookSearchPage([], cleaned_query, normalized_page, True, False)
+
+    if not cleaned_query:
+        statement = _EMPTY_QUERY_SQL
+        parameters: tuple[object, ...] = (PAGE_SIZE + 1, offset)
+    elif is_complete_isbn_query(cleaned_query):
+        statement = _ISBN_QUERY_SQL
+        parameters = (normalize_isbn(cleaned_query), PAGE_SIZE + 1, offset)
+    else:
+        pattern = f"%{_escape_like_literal(fold_search_text(cleaned_query))}%"
+        statement = _TEXT_QUERY_SQL
+        parameters = (pattern, pattern, PAGE_SIZE + 1, offset)
+
+    rows = connection.execute(statement, parameters).fetchall()
+
+    return BookSearchPage(
+        items=rows[:PAGE_SIZE],
+        query=cleaned_query,
+        page=normalized_page,
+        has_previous=normalized_page > 1,
+        has_next=len(rows) > PAGE_SIZE,
+    )

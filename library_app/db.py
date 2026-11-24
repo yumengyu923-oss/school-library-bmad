@@ -8,6 +8,20 @@ from flask import current_app, g
 from flask.cli import with_appcontext
 from werkzeug.security import generate_password_hash
 
+from .catalog import fold_search_text, normalize_isbn
+
+
+_DEMO_BOOKS = (
+    ("软件项目管理导论（课程演示）", "课程项目组", "978-7-300-00001-5"),
+    ("数据库系统基础（课程演示）", "课程项目组", "978-7-300-00002-2"),
+    ("Python Web 开发（课程演示）", "示例作者 A", "978-7-300-00003-9"),
+    ("信息系统分析（课程演示）", "示例作者 B", "978-7-300-00004-6"),
+    ("Library Algorithms (Demo)", "Demo Author", "978-7-300-00005-3"),
+    ("Operating Systems Lab (Demo)", "Demo Author", "978-7-300-00006-0"),
+    ("Software Testing Practice (Demo)", "Example Team", "978-7-300-00007-7"),
+    ("Web Application Security (Demo)", "Example Team", "978-7-300-00008-4"),
+)
+
 
 def connect_database(path: str | Path) -> sqlite3.Connection:
     """创建一个配置一致的独立连接。后续并发测试也复用此入口。"""
@@ -50,6 +64,26 @@ def init_db() -> None:
         VALUES (?, ?, ?)
         """,
         demo_users,
+    )
+    connection.executemany(
+        """
+        INSERT INTO books (
+            title, author, isbn, normalized_isbn, search_title, search_author
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(normalized_isbn) DO NOTHING
+        """,
+        (
+            (
+                title,
+                author,
+                isbn,
+                normalize_isbn(isbn),
+                fold_search_text(title),
+                fold_search_text(author),
+            )
+            for title, author, isbn in _DEMO_BOOKS
+        ),
     )
     connection.commit()
 
