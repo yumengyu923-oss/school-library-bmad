@@ -11,6 +11,9 @@
       <a class="brand" href="{{ url_for('main.index') }}">学校图书馆</a>
       {% if g.user %}
         <div class="session-info">
+          {% if g.user['role'] == 'admin' %}
+            <a class="admin-link" href="{{ url_for('admin.index') }}">管理首页</a>
+          {% endif %}
           <span>{{ g.user['username'] }}（{{ '管理员' if g.user['role'] == 'admin' else '学生' }}）</span>
           <form method="post" action="{{ url_for('auth.logout') }}">
             <button type="submit" class="link-button">退出</button>

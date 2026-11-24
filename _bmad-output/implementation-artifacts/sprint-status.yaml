@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:57
-last_updated: 11-24-2026 16:44
+last_updated: 11-24-2026 17:11
 project: 学校图书馆借阅管理系统
 project_key: NOKEY
 tracking_system: file-system
@@ -37,7 +37,7 @@ story_location: _bmad-output\implementation-artifacts
 development_status:
   epic-1: in-progress
   1-1-使用演示账户登录和退出: review
-  1-2-按角色保护管理员功能: backlog
+  1-2-按角色保护管理员功能: review
   1-3-按题名-作者或-isbn-检索书目: backlog
   1-4-查看书目和馆藏副本状态: backlog
   1-5-管理员新增和编辑书目: backlog

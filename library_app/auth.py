@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 
 from flask import (
     Blueprint,
+    abort,
     flash,
     g,
     redirect,
@@ -79,12 +80,30 @@ def load_logged_in_user() -> None:
         session.clear()
 
 
+def _redirect_to_login():
+    target = request.full_path if request.query_string else request.path
+    return redirect(url_for("auth.login", next=target))
+
+
 def login_required(view):
     @wraps(view)
     def wrapped_view(**kwargs):
         if g.user is None:
-            target = request.full_path if request.query_string else request.path
-            return redirect(url_for("auth.login", next=target))
+            return _redirect_to_login()
+        return view(**kwargs)
+
+    return wrapped_view
+
+
+def admin_required(view):
+    """要求当前用户为管理员；匿名用户仍先进入登录流程。"""
+
+    @wraps(view)
+    def wrapped_view(**kwargs):
+        if g.user is None:
+            return _redirect_to_login()
+        if g.user["role"] != "admin":
+            abort(403)
         return view(**kwargs)
 
     return wrapped_view

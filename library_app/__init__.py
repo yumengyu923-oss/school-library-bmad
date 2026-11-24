@@ -21,11 +21,12 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     os.makedirs(app.instance_path, exist_ok=True)
 
-    from . import auth, db, routes
+    from . import admin, auth, db, routes
 
     db.init_app(app)
     auth.init_app(app)
     app.register_blueprint(auth.bp)
+    app.register_blueprint(admin.bp)
     app.register_blueprint(routes.bp)
 
     return app
