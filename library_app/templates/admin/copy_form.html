@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}新增馆藏副本 · 学校图书馆{% endblock %}
+
+{% block content %}
+  <section class="book-form-card">
+    <p><a href="{{ url_for('main.book_detail', book_id=book_id) }}">← 返回书目详情</a></p>
+    <h1>新增馆藏副本</h1>
+    <form method="post" class="stacked-form" novalidate>
+      <div class="form-field">
+        <label for="barcode">馆藏条码</label>
+        <input
+          id="barcode"
+          name="barcode"
+          value="{{ barcode }}"
+          required
+          {% if errors.get('barcode') %}aria-invalid="true" aria-describedby="barcode-error"{% endif %}
+        >
+        {% if errors.get('barcode') %}
+          <p id="barcode-error" class="field-error" role="alert">{{ errors['barcode'] }}</p>
+        {% endif %}
+      </div>
+      <p class="form-hint">条码去除首尾空白后必须在全馆唯一。</p>
+      <button type="submit">保存馆藏副本</button>
+    </form>
+  </section>
+{% endblock %}

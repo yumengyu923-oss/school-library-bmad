@@ -20,6 +20,11 @@ class ValidatedBook:
     search_author: str
 
 
+@dataclass(frozen=True)
+class ValidatedCopy:
+    barcode: str
+
+
 def _validate_book(title: str, author: str, isbn: str) -> ValidatedBook:
     cleaned = {
         "title": title.strip(),
@@ -49,6 +54,19 @@ def _validate_book(title: str, author: str, isbn: str) -> ValidatedBook:
 def _raise_book_conflict(error: sqlite3.IntegrityError) -> None:
     if getattr(error, "sqlite_errorname", "") == "SQLITE_CONSTRAINT_UNIQUE":
         raise Conflict({"isbn": "ISBN 已存在。"}) from None
+    raise error
+
+
+def _validate_copy(barcode: str) -> ValidatedCopy:
+    cleaned_barcode = barcode.strip()
+    if not cleaned_barcode:
+        raise ValidationError({"barcode": "馆藏条码为必填项。"})
+    return ValidatedCopy(barcode=cleaned_barcode)
+
+
+def _raise_copy_conflict(error: sqlite3.IntegrityError) -> None:
+    if getattr(error, "sqlite_errorname", "") == "SQLITE_CONSTRAINT_UNIQUE":
+        raise Conflict({"barcode": "馆藏条码已存在。"}) from None
     raise error
 
 
@@ -122,6 +140,63 @@ def update_book(
     except sqlite3.IntegrityError as error:
         connection.rollback()
         _raise_book_conflict(error)
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+def create_copy(database_path: str, book_id: int, barcode: str) -> int:
+    if not 1 <= book_id <= _MAX_SQLITE_INTEGER:
+        raise NotFound("书目不存在")
+
+    connection = connect_database(database_path)
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        book_exists = connection.execute(
+            "SELECT 1 FROM books WHERE id = ?", (book_id,)
+        ).fetchone()
+        if book_exists is None:
+            raise NotFound("书目不存在")
+
+        copy = _validate_copy(barcode)
+        cursor = connection.execute(
+            "INSERT INTO copies (book_id, barcode, is_active) VALUES (?, ?, 1)",
+            (book_id, copy.barcode),
+        )
+        copy_id = cursor.lastrowid
+        connection.commit()
+        return copy_id
+    except sqlite3.IntegrityError as error:
+        connection.rollback()
+        _raise_copy_conflict(error)
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+def deactivate_copy(database_path: str, copy_id: int) -> int:
+    if not 1 <= copy_id <= _MAX_SQLITE_INTEGER:
+        raise NotFound("馆藏副本不存在")
+
+    connection = connect_database(database_path)
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        copy = connection.execute(
+            "SELECT book_id FROM copies WHERE id = ?", (copy_id,)
+        ).fetchone()
+        if copy is None:
+            raise NotFound("馆藏副本不存在")
+
+        connection.execute(
+            "UPDATE copies SET is_active = 0 WHERE id = ? AND is_active = 1",
+            (copy_id,),
+        )
+        connection.commit()
+        return copy["book_id"]
     except Exception:
         connection.rollback()
         raise

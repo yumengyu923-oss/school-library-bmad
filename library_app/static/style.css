@@ -39,6 +39,8 @@ button { border: 0; border-radius: 6px; background: #b54719; color: #fff; cursor
 .form-field input[aria-invalid="true"] { border: 2px solid #b42318; }
 .field-error { margin: 0; color: #8a1c13; font-weight: 600; }
 .form-hint { margin: 0; color: #4a5568; }
+.inline-form { display: inline; }
+.secondary-button { background: #5b6573; padding: .45rem .65rem; }
 .catalog-search { display: grid; gap: 1rem; }
 .search-form { display: grid; gap: .5rem; }
 .search-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; }

@@ -14,7 +14,7 @@ from .auth import admin_required
 from .catalog import get_book_detail
 from .db import get_db
 from .domain import Conflict, NotFound, ValidationError
-from .services import create_book, update_book
+from .services import create_book, create_copy, deactivate_copy, update_book
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -52,8 +52,34 @@ def _render_not_found():
     return render_template("errors/404.html"), 404
 
 
+def _render_copy_not_found():
+    return (
+        render_template(
+            "errors/404.html",
+            not_found_heading="馆藏副本不存在",
+            not_found_message="请求的馆藏副本不存在或已被移除。",
+        ),
+        404,
+    )
+
+
 def _render_database_error():
     return render_template("errors/500.html"), 500
+
+
+def _render_copy_form(
+    *, book_id: int, barcode: str = "", errors: dict[str, str] | None = None,
+    status: int = 200
+):
+    return (
+        render_template(
+            "admin/copy_form.html",
+            book_id=book_id,
+            barcode=barcode,
+            errors=errors or {},
+        ),
+        status,
+    )
 
 
 @bp.route("/books/new", methods=("GET", "POST"))
@@ -114,4 +140,56 @@ def edit_book(book_id: int):
         return _render_database_error()
 
     flash("书目已更新。", "success")
+    return redirect(url_for("main.book_detail", book_id=book_id), code=303)
+
+
+@bp.route("/books/<int:book_id>/copies/new", methods=("GET", "POST"))
+@admin_required
+def new_copy(book_id: int):
+    if request.method == "GET":
+        try:
+            get_book_detail(get_db(), book_id)
+        except NotFound:
+            return _render_not_found()
+        except sqlite3.Error:
+            return _render_database_error()
+        return _render_copy_form(book_id=book_id)
+
+    barcode = request.form.get("barcode", "")
+    try:
+        create_copy(current_app.config["DATABASE"], book_id, barcode)
+    except ValidationError as error:
+        return _render_copy_form(
+            book_id=book_id,
+            barcode=barcode,
+            errors=error.field_errors,
+            status=400,
+        )
+    except Conflict as error:
+        return _render_copy_form(
+            book_id=book_id,
+            barcode=barcode,
+            errors=error.field_errors,
+            status=409,
+        )
+    except NotFound:
+        return _render_not_found()
+    except sqlite3.Error:
+        return _render_database_error()
+
+    flash("馆藏副本已新增。", "success")
+    return redirect(url_for("main.book_detail", book_id=book_id), code=303)
+
+
+@bp.post("/copies/<int:copy_id>/deactivate")
+@admin_required
+def deactivate_copy_route(copy_id: int):
+    try:
+        book_id = deactivate_copy(current_app.config["DATABASE"], copy_id)
+    except NotFound:
+        return _render_copy_not_found()
+    except sqlite3.Error:
+        return _render_database_error()
+
+    flash("馆藏副本已停用。", "success")
     return redirect(url_for("main.book_detail", book_id=book_id), code=303)
