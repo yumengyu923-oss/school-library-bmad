@@ -54,4 +54,4 @@ uv run python scripts/benchmark_search.py
 
 ## AI 使用声明
 
-本项目允许并使用 AI 辅助。规划与实现基于 BMad Method 6.12.4；模型与工具版本、关键会话和人工否决记录将在最终 `decision-log.md` 与 `retrospective.md` 中统一列明。
+本项目允许并使用 AI 辅助。规划与实现基于 BMad Method 6.12.4；关键人机决策、实验 B 教师豁免说明和当前可核实的工具信息记录在 [`_bmad-output/decision-log.md`](_bmad-output/decision-log.md)。当前会话未向仓库暴露可核实的精确模型版本，最终提交前须由操作者从产品界面核对补入，不能猜测。最终复盘将记录在 `retrospective.md`。
