@@ -11,8 +11,12 @@ class Forbidden(DomainError):
 
 
 class Conflict(DomainError):
-    pass
+    def __init__(self, field_errors: dict[str, str]):
+        self.field_errors = dict(field_errors)
+        super().__init__(next(iter(self.field_errors.values()), "数据冲突"))
 
 
 class ValidationError(DomainError):
-    pass
+    def __init__(self, field_errors: dict[str, str]):
+        self.field_errors = dict(field_errors)
+        super().__init__(next(iter(self.field_errors.values()), "输入无效"))

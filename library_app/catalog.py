@@ -78,6 +78,26 @@ def is_complete_isbn_query(value: str) -> bool:
     return bool(_ISBN_10.fullmatch(normalized) or _ISBN_13.fullmatch(normalized))
 
 
+def is_valid_isbn(value: str) -> bool:
+    normalized = normalize_isbn(value)
+    if _ISBN_10.fullmatch(normalized):
+        digits = [int(character) for character in normalized[:9]]
+        check_digit = 10 if normalized[-1] == "X" else int(normalized[-1])
+        weighted_sum = sum(
+            digit * weight for digit, weight in zip(digits, range(10, 1, -1))
+        )
+        return (weighted_sum + check_digit) % 11 == 0
+
+    if _ISBN_13.fullmatch(normalized) and normalized.startswith(("978", "979")):
+        weighted_sum = sum(
+            int(character) * (1 if index % 2 == 0 else 3)
+            for index, character in enumerate(normalized[:12])
+        )
+        return (10 - weighted_sum % 10) % 10 == int(normalized[-1])
+
+    return False
+
+
 def normalize_page(value: str | int | None) -> int:
     try:
         page = int(value) if value is not None else 1

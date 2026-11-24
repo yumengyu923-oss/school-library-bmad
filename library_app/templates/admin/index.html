@@ -5,6 +5,10 @@
 {% block content %}
   <section>
     <h1>管理员工作台</h1>
-    <p>身份与角色检查已通过。书目和馆藏维护功能正在建设中。</p>
+    <p>在此维护学校图书馆目录。馆藏副本维护功能将在后续故事中提供。</p>
+    <div class="admin-actions">
+      <a class="button-link" href="{{ url_for('admin.new_book') }}">新增书目</a>
+      <a href="{{ url_for('main.index') }}">检索书目并选择要编辑的记录</a>
+    </div>
   </section>
 {% endblock %}

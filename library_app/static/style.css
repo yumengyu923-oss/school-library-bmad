@@ -31,6 +31,14 @@ button { border: 0; border-radius: 6px; background: #b54719; color: #fff; cursor
 .demo-note { padding: .75rem; background: #fff3cd; border-left: 4px solid #d39e00; }
 .flash { padding: .75rem; border-radius: 6px; }
 .flash.error { background: #f8d7da; color: #721c24; }
+.flash.success { background: #d1e7dd; color: #0f5132; }
+.button-link { display: inline-block; padding: .65rem .8rem; border-radius: 6px; background: #b54719; color: #fff; text-decoration: none; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.book-form-card { max-width: 620px; }
+.form-field { display: grid; gap: .35rem; }
+.form-field input[aria-invalid="true"] { border: 2px solid #b42318; }
+.field-error { margin: 0; color: #8a1c13; font-weight: 600; }
+.form-hint { margin: 0; color: #4a5568; }
 .catalog-search { display: grid; gap: 1rem; }
 .search-form { display: grid; gap: .5rem; }
 .search-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; }
