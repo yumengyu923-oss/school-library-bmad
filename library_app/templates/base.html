@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}学校图书馆{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="{{ url_for('main.index') }}">学校图书馆</a>
+      {% if g.user %}
+        <div class="session-info">
+          <span>{{ g.user['username'] }}（{{ '管理员' if g.user['role'] == 'admin' else '学生' }}）</span>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <button type="submit" class="link-button">退出</button>
+          </form>
+        </div>
+      {% endif %}
+    </header>
+    <main class="page-shell">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="flash {{ category }}" role="alert">{{ message }}</p>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
