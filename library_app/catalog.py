@@ -4,6 +4,8 @@ import re
 import sqlite3
 from dataclasses import dataclass
 
+from .domain import NotFound
+
 PAGE_SIZE = 20
 _MAX_SQLITE_INTEGER = 2**63 - 1
 _ISBN_10 = re.compile(r"[0-9]{9}[0-9X]")
@@ -38,6 +40,25 @@ class BookSearchPage:
     page: int
     has_previous: bool
     has_next: bool
+
+
+@dataclass(frozen=True)
+class CopyView:
+    id: int
+    barcode: str
+    status: str
+    status_label: str
+
+
+@dataclass(frozen=True)
+class BookDetail:
+    id: int
+    title: str
+    author: str
+    isbn: str
+    total_copies: int
+    available_copies: int
+    copies: list[CopyView]
 
 
 def fold_search_text(value: str) -> str:
@@ -100,4 +121,45 @@ def search_books(
         page=normalized_page,
         has_previous=normalized_page > 1,
         has_next=len(rows) > PAGE_SIZE,
+    )
+
+
+def get_book_detail(connection: sqlite3.Connection, book_id: int) -> BookDetail:
+    if not 1 <= book_id <= _MAX_SQLITE_INTEGER:
+        raise NotFound("书目不存在")
+
+    book = connection.execute(
+        "SELECT id, title, author, isbn FROM books WHERE id = ?", (book_id,)
+    ).fetchone()
+    if book is None:
+        raise NotFound("书目不存在")
+
+    rows = connection.execute(
+        """
+        SELECT id, barcode, is_active
+        FROM copies
+        WHERE book_id = ?
+        ORDER BY id ASC
+        """,
+        (book_id,),
+    ).fetchall()
+    rows = sorted(rows, key=lambda row: (row["barcode"].casefold(), row["id"]))
+    copies = [
+        CopyView(
+            id=row["id"],
+            barcode=row["barcode"],
+            status="available" if row["is_active"] else "inactive",
+            status_label="可借" if row["is_active"] else "已停用",
+        )
+        for row in rows
+    ]
+
+    return BookDetail(
+        id=book["id"],
+        title=book["title"],
+        author=book["author"],
+        isbn=book["isbn"],
+        total_copies=len(copies),
+        available_copies=sum(copy.status == "available" for copy in copies),
+        copies=copies,
     )

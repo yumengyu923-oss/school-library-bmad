@@ -22,3 +22,19 @@ CREATE INDEX IF NOT EXISTS idx_books_search_title_id
 
 CREATE INDEX IF NOT EXISTS idx_books_search_author
     ON books (search_author);
+
+CREATE TABLE IF NOT EXISTS copies (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE RESTRICT,
+    barcode TEXT NOT NULL UNIQUE CHECK (
+        length(trim(
+            barcode,
+            char(9) || char(10) || char(11) || char(12) || char(13) || char(32)
+        )) > 0
+    ),
+    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_copies_book_barcode_id
+    ON copies (book_id, barcode COLLATE NOCASE, id);

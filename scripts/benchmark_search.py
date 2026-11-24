@@ -55,6 +55,7 @@ def _seed_performance_books(app) -> None:
 
     with app.app_context():
         connection = get_db()
+        connection.execute("DELETE FROM copies")
         connection.execute("DELETE FROM books")
         connection.executemany(
             """

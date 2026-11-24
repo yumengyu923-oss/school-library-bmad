@@ -22,6 +22,15 @@ _DEMO_BOOKS = (
     ("Web Application Security (Demo)", "Example Team", "978-7-300-00008-4"),
 )
 
+_DEMO_COPIES = (
+    ("9787300000015", "DEMO-001-A", 1),
+    ("9787300000015", "DEMO-001-B", 1),
+    ("9787300000015", "DEMO-001-C", 0),
+    ("9787300000022", "DEMO-002-A", 1),
+    ("9787300000022", "DEMO-002-B", 1),
+    ("9787300000039", "DEMO-003-A", 1),
+)
+
 
 def connect_database(path: str | Path) -> sqlite3.Connection:
     """创建一个配置一致的独立连接。后续并发测试也复用此入口。"""
@@ -83,6 +92,19 @@ def init_db() -> None:
                 fold_search_text(author),
             )
             for title, author, isbn in _DEMO_BOOKS
+        ),
+    )
+    connection.executemany(
+        """
+        INSERT INTO copies (book_id, barcode, is_active)
+        SELECT id, ?, ?
+        FROM books
+        WHERE normalized_isbn = ?
+        ON CONFLICT(barcode) DO NOTHING
+        """,
+        (
+            (barcode, is_active, normalized_isbn)
+            for normalized_isbn, barcode, is_active in _DEMO_COPIES
         ),
     )
     connection.commit()

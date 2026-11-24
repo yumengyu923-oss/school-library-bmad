@@ -24,6 +24,7 @@ def _login(client) -> None:
 def _replace_books(app, books: list[tuple[str, str, str]]) -> None:
     with app.app_context():
         connection = get_db()
+        connection.execute("DELETE FROM copies")
         connection.execute("DELETE FROM books")
         connection.executemany(
             """
@@ -349,7 +350,7 @@ def test_catalog_database_error_returns_safe_message(monkeypatch, client):
 
     text = response.get_data(as_text=True)
     assert response.status_code == 500
-    assert "系统暂时无法完成检索" in text
+    assert "系统暂时无法读取书目信息" in text
     assert "no such table" not in text
     assert "private" not in text
     assert "sqlite" not in text.lower()

@@ -42,8 +42,17 @@ button { border: 0; border-radius: 6px; background: #b54719; color: #fff; cursor
 .empty-state { padding: 1rem; border-left: 4px solid #5b7083; background: #fff; }
 .pagination { display: flex; gap: 1rem; }
 .pagination a { color: #8f3515; font-weight: 600; }
+.book-detail { display: grid; gap: 1rem; }
+.book-metadata { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; }
+.book-metadata div { padding: .75rem; background: #fff; border-left: 4px solid #5b7083; }
+.book-metadata dt { font-weight: 700; }
+.book-metadata dd { margin: .25rem 0 0; }
+.status-badge { display: inline-block; padding: .2rem .55rem; border-radius: 999px; font-weight: 600; }
+.status-available { background: #d1e7dd; color: #0f5132; }
+.status-inactive { background: #e2e3e5; color: #41464b; }
 
 @media (max-width: 600px) {
   .search-controls { grid-template-columns: 1fr; }
   .session-info { flex-wrap: wrap; justify-content: flex-end; }
+  .book-metadata { grid-template-columns: 1fr; }
 }

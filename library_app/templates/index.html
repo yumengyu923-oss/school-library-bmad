@@ -23,7 +23,7 @@
           <tbody>
             {% for book in result_page.items %}
               <tr data-book-id="{{ book['id'] }}">
-                <td>{{ book['title'] }}</td>
+                <td><a href="{{ url_for('main.book_detail', book_id=book['id']) }}">{{ book['title'] }}</a></td>
                 <td>{{ book['author'] }}</td>
                 <td>{{ book['isbn'] }}</td>
               </tr>
