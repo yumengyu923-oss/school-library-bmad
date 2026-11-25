@@ -215,18 +215,17 @@ def test_held_copy_does_not_count_as_available_when_another_student_queues(app):
     assert _hold(app, copy["id"])["released_at"] is None
 
 
-@pytest.mark.parametrize("actor", ["holder", "other"])
-def test_active_hold_blocks_borrowing_until_story_3_4(app, actor):
+def test_active_hold_blocks_other_student_borrowing(app):
     copy, borrower_id, loan, reservations = _prepare_loan_and_queue(app)
-    holder_id = reservations[0][0]
     other_id = _add_student(app, "hold-other")
     with app.app_context():
         return_loan(app.config["DATABASE"], borrower_id, loan.loan_id, now=RETURNED_AT)
-        with pytest.raises(Conflict, match="已被预约保留"):
+        with pytest.raises(Conflict, match="保留给其他学生"):
             borrow_copy(
                 app.config["DATABASE"],
-                holder_id if actor == "holder" else other_id,
+                other_id,
                 copy["id"],
+                now=datetime(2026, 11, 26, 2, tzinfo=timezone.utc),
             )
 
     assert _hold(app, copy["id"])["released_at"] is None

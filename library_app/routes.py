@@ -21,6 +21,7 @@ from .services import (
     borrow_copy,
     cancel_reservation,
     create_reservation,
+    refresh_expired_holds,
     return_loan,
 )
 
@@ -109,9 +110,12 @@ def index():
 @login_required
 def book_detail(book_id: int):
     try:
+        refresh_expired_holds(current_app.config["DATABASE"], book_id=book_id)
         detail = get_book_detail(get_db(), book_id)
     except NotFound:
         return render_template("errors/404.html"), 404
+    except Conflict as error:
+        return render_template("errors/conflict.html", message=str(error)), 409
     except sqlite3.Error:
         return _render_catalog_unavailable()
     return render_template("book_detail.html", detail=detail)
@@ -193,7 +197,10 @@ def reserve_book(book_id: int):
 @student_required
 def personal_reservations():
     try:
+        refresh_expired_holds(current_app.config["DATABASE"])
         reservation_list = list_personal_reservations(get_db(), g.user["id"])
+    except Conflict as error:
+        return render_template("errors/conflict.html", message=str(error)), 409
     except sqlite3.Error:
         return _render_reservations_unavailable()
     return render_template(

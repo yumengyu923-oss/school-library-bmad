@@ -50,6 +50,7 @@ class CopyView:
     status_label: str
     active_loan_id: int | None
     borrower_user_id: int | None
+    holder_user_id: int | None
 
 
 @dataclass(frozen=True)
@@ -164,7 +165,8 @@ def get_book_detail(connection: sqlite3.Connection, book_id: int) -> BookDetail:
             copies.is_active,
             active_loan.id AS active_loan_id,
             active_loan.user_id AS borrower_user_id,
-            active_hold.id AS active_hold_id
+            active_hold.id AS active_hold_id,
+            hold_reservation.user_id AS holder_user_id
         FROM copies
         LEFT JOIN loans AS active_loan
           ON active_loan.copy_id = copies.id
@@ -172,6 +174,8 @@ def get_book_detail(connection: sqlite3.Connection, book_id: int) -> BookDetail:
         LEFT JOIN reservation_holds AS active_hold
           ON active_hold.copy_id = copies.id
          AND active_hold.released_at IS NULL
+        LEFT JOIN reservations AS hold_reservation
+          ON hold_reservation.id = active_hold.reservation_id
         WHERE copies.book_id = ?
         ORDER BY copies.id ASC
         """,
@@ -196,6 +200,7 @@ def get_book_detail(connection: sqlite3.Connection, book_id: int) -> BookDetail:
                 status_label=status_label,
                 active_loan_id=row["active_loan_id"],
                 borrower_user_id=row["borrower_user_id"],
+                holder_user_id=row["holder_user_id"],
             )
         )
 

@@ -46,7 +46,11 @@
                       </form>
                     {% endif %}
                   {% else %}
-                    {% if copy.status == 'borrowed' and g.user['role'] == 'student' and copy.borrower_user_id == g.user['id'] %}
+                    {% if copy.status == 'reserved' and g.user['role'] == 'student' and copy.holder_user_id == g.user['id'] %}
+                      <form method="post" action="{{ url_for('main.borrow', copy_id=copy.id) }}" class="inline-form">
+                        <button type="submit">借阅保留副本</button>
+                      </form>
+                    {% elif copy.status == 'borrowed' and g.user['role'] == 'student' and copy.borrower_user_id == g.user['id'] %}
                       <form method="post" action="{{ url_for('main.return_loan_route', loan_id=copy.active_loan_id) }}" class="inline-form">
                         <button type="submit" class="secondary-button">归还</button>
                       </form>

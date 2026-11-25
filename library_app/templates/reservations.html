@@ -19,7 +19,7 @@
                 <td>{{ reservation.hold_barcode or '—' }}</td>
                 <td>{{ reservation.hold_expires_at or '—' }}</td>
                 <td>
-                  {% if reservation.status == 'queued' %}
+                  {% if reservation.status in ('queued', 'held') %}
                     <form method="post" action="{{ url_for('main.cancel_reservation_route', reservation_id=reservation.id) }}" class="inline-form">
                       <button type="submit" class="secondary-button">取消预约</button>
                     </form>
