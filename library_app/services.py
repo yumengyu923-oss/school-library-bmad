@@ -36,6 +36,14 @@ class LoanReceipt:
     due_at: str
 
 
+@dataclass(frozen=True)
+class ReturnReceipt:
+    loan_id: int
+    book_id: int
+    copy_id: int
+    returned_at: str
+
+
 def _validate_book(title: str, author: str, isbn: str) -> ValidatedBook:
     cleaned = {
         "title": title.strip(),
@@ -93,18 +101,26 @@ def _raise_lock_conflict(error: sqlite3.OperationalError) -> None:
         sqlite3.SQLITE_BUSY,
         sqlite3.SQLITE_LOCKED,
     }:
-        raise Conflict({"copy": "系统正忙，请稍后重试借阅。"}) from None
+        raise Conflict({"operation": "系统正忙，请稍后重试操作。"}) from None
     raise error
 
 
-def _loan_times(now: datetime | None) -> tuple[str, str]:
+def _utc_timestamp(now: datetime | None) -> str:
     moment = now or datetime.now(timezone.utc)
     if moment.tzinfo is None or moment.utcoffset() is None:
-        raise ValueError("借阅时间必须包含时区信息")
-    borrowed = moment.astimezone(timezone.utc).replace(microsecond=0)
+        raise ValueError("时间必须包含时区信息")
+    normalized = moment.astimezone(timezone.utc).replace(microsecond=0)
+    return normalized.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _loan_times(now: datetime | None) -> tuple[str, str]:
+    borrowed_at = _utc_timestamp(now)
+    borrowed = datetime.strptime(borrowed_at, "%Y-%m-%dT%H:%M:%SZ").replace(
+        tzinfo=timezone.utc
+    )
     due = borrowed + timedelta(days=30)
     return (
-        borrowed.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        borrowed_at,
         due.strftime("%Y-%m-%dT%H:%M:%SZ"),
     )
 
@@ -334,6 +350,74 @@ def borrow_copy(
     except sqlite3.IntegrityError as error:
         connection.rollback()
         _raise_active_loan_conflict(error)
+    except sqlite3.OperationalError as error:
+        connection.rollback()
+        _raise_lock_conflict(error)
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+def return_loan(
+    database_path: str,
+    user_id: int,
+    loan_id: int,
+    *,
+    now: datetime | None = None,
+) -> ReturnReceipt:
+    if not 1 <= user_id <= _MAX_SQLITE_INTEGER:
+        raise NotFound("用户不存在")
+    if not 1 <= loan_id <= _MAX_SQLITE_INTEGER:
+        raise NotFound("借阅记录不存在")
+    returned_at = _utc_timestamp(now)
+
+    connection = connect_database(database_path)
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        user = connection.execute(
+            "SELECT role FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+        if user is None:
+            raise NotFound("用户不存在")
+        if user["role"] != "student":
+            raise Forbidden("只有学生账户可以归还馆藏副本")
+
+        loan = connection.execute(
+            """
+            SELECT
+                loans.user_id,
+                loans.copy_id,
+                loans.borrowed_at,
+                loans.returned_at,
+                copies.book_id
+            FROM loans
+            JOIN copies ON copies.id = loans.copy_id
+            WHERE loans.id = ?
+            """,
+            (loan_id,),
+        ).fetchone()
+        if loan is None:
+            raise NotFound("借阅记录不存在")
+        if loan["user_id"] != user_id:
+            raise Forbidden("只能归还自己的馆藏副本")
+        if loan["returned_at"] is not None:
+            raise Conflict({"loan": "该借阅已经归还，不能重复归还。"})
+        if returned_at < loan["borrowed_at"]:
+            raise ValueError("归还时间不得早于借出时间")
+
+        connection.execute(
+            "UPDATE loans SET returned_at = ? WHERE id = ? AND returned_at IS NULL",
+            (returned_at, loan_id),
+        )
+        connection.commit()
+        return ReturnReceipt(
+            loan_id=loan_id,
+            book_id=loan["book_id"],
+            copy_id=loan["copy_id"],
+            returned_at=returned_at,
+        )
     except sqlite3.OperationalError as error:
         connection.rollback()
         _raise_lock_conflict(error)

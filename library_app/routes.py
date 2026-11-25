@@ -16,7 +16,7 @@ from .auth import login_required, student_required
 from .catalog import get_book_detail, search_books
 from .db import get_db
 from .domain import Conflict, Forbidden, NotFound
-from .services import borrow_copy
+from .services import borrow_copy, return_loan
 
 bp = Blueprint("main", __name__)
 
@@ -31,6 +31,17 @@ def _render_copy_not_found():
             "errors/404.html",
             not_found_heading="馆藏副本不存在",
             not_found_message="请求的馆藏副本不存在或已被移除。",
+        ),
+        404,
+    )
+
+
+def _render_loan_not_found():
+    return (
+        render_template(
+            "errors/404.html",
+            not_found_heading="借阅记录不存在",
+            not_found_message="请求的借阅记录不存在或无法访问。",
         ),
         404,
     )
@@ -84,4 +95,24 @@ def borrow(copy_id: int):
         return _render_catalog_unavailable()
 
     flash(f"借阅成功，应还时间：{receipt.due_at}。", "success")
+    return redirect(url_for("main.book_detail", book_id=receipt.book_id), code=303)
+
+
+@bp.post("/loans/<int:loan_id>/return")
+@student_required
+def return_loan_route(loan_id: int):
+    try:
+        receipt = return_loan(
+            current_app.config["DATABASE"], g.user["id"], loan_id
+        )
+    except NotFound:
+        return _render_loan_not_found()
+    except Conflict as error:
+        return render_template("errors/conflict.html", message=str(error)), 409
+    except Forbidden:
+        abort(403, description="当前账户没有权限归还该借阅。")
+    except sqlite3.Error:
+        return _render_catalog_unavailable()
+
+    flash(f"归还成功，归还时间：{receipt.returned_at}。", "success")
     return redirect(url_for("main.book_detail", book_id=receipt.book_id), code=303)

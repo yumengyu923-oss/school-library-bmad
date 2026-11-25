@@ -41,7 +41,13 @@
                       </form>
                     {% endif %}
                   {% else %}
-                    <span aria-label="无需操作">—</span>
+                    {% if copy.status == 'borrowed' and g.user['role'] == 'student' and copy.borrower_user_id == g.user['id'] %}
+                      <form method="post" action="{{ url_for('main.return_loan_route', loan_id=copy.active_loan_id) }}" class="inline-form">
+                        <button type="submit" class="secondary-button">归还</button>
+                      </form>
+                    {% else %}
+                      <span aria-label="无需操作">—</span>
+                    {% endif %}
                   {% endif %}
                 </td>
               </tr>
