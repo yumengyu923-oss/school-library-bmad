@@ -56,3 +56,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_loans_active_copy
 
 CREATE INDEX IF NOT EXISTS idx_loans_user_borrowed
     ON loans (user_id, borrowed_at DESC, id DESC);
+
+CREATE INDEX IF NOT EXISTS idx_loans_user_active
+    ON loans (user_id, copy_id)
+    WHERE returned_at IS NULL;

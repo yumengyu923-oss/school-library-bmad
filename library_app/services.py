@@ -9,6 +9,7 @@ from .db import connect_database
 from .domain import Conflict, Forbidden, NotFound, ValidationError
 
 _MAX_SQLITE_INTEGER = 2**63 - 1
+_MAX_ACTIVE_LOANS = 5
 
 
 @dataclass(frozen=True)
@@ -287,6 +288,32 @@ def borrow_copy(
         ).fetchone()
         if active_loan is not None:
             raise Conflict({"copy": "馆藏副本当前不可借。"})
+
+        same_book_loan = connection.execute(
+            """
+            SELECT 1
+            FROM loans
+            JOIN copies AS borrowed_copy ON borrowed_copy.id = loans.copy_id
+            WHERE loans.user_id = ?
+              AND loans.returned_at IS NULL
+              AND borrowed_copy.book_id = ?
+            LIMIT 1
+            """,
+            (user_id, copy["book_id"]),
+        ).fetchone()
+        if same_book_loan is not None:
+            raise Conflict({"copy": "你已经借阅了这本书，不能重复借阅。"})
+
+        active_loan_count = connection.execute(
+            """
+            SELECT COUNT(*)
+            FROM loans
+            WHERE user_id = ? AND returned_at IS NULL
+            """,
+            (user_id,),
+        ).fetchone()[0]
+        if active_loan_count >= _MAX_ACTIVE_LOANS:
+            raise Conflict({"copy": "你已达到 5 本借阅上限。"})
 
         cursor = connection.execute(
             """
