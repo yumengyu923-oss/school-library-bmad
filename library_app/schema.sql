@@ -78,3 +78,22 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_reservations_active_user_book
 
 CREATE INDEX IF NOT EXISTS idx_reservations_book_queue
     ON reservations (book_id, status, created_at, id);
+
+CREATE TABLE IF NOT EXISTS reservation_holds (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reservation_id INTEGER NOT NULL REFERENCES reservations(id) ON DELETE RESTRICT,
+    copy_id INTEGER NOT NULL REFERENCES copies(id) ON DELETE RESTRICT,
+    held_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    released_at TEXT,
+    CHECK (expires_at > held_at),
+    CHECK (released_at IS NULL OR released_at >= held_at)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reservation_holds_active_copy
+    ON reservation_holds (copy_id)
+    WHERE released_at IS NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reservation_holds_active_reservation
+    ON reservation_holds (reservation_id)
+    WHERE released_at IS NULL;

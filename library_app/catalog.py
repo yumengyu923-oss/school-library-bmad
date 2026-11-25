@@ -163,11 +163,15 @@ def get_book_detail(connection: sqlite3.Connection, book_id: int) -> BookDetail:
             copies.barcode,
             copies.is_active,
             active_loan.id AS active_loan_id,
-            active_loan.user_id AS borrower_user_id
+            active_loan.user_id AS borrower_user_id,
+            active_hold.id AS active_hold_id
         FROM copies
         LEFT JOIN loans AS active_loan
           ON active_loan.copy_id = copies.id
          AND active_loan.returned_at IS NULL
+        LEFT JOIN reservation_holds AS active_hold
+          ON active_hold.copy_id = copies.id
+         AND active_hold.released_at IS NULL
         WHERE copies.book_id = ?
         ORDER BY copies.id ASC
         """,
@@ -180,6 +184,8 @@ def get_book_detail(connection: sqlite3.Connection, book_id: int) -> BookDetail:
             status, status_label = "inactive", "已停用"
         elif row["active_loan_id"] is not None:
             status, status_label = "borrowed", "已借出"
+        elif row["active_hold_id"] is not None:
+            status, status_label = "reserved", "已保留"
         else:
             status, status_label = "available", "可借"
         copies.append(

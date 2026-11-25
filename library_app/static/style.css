@@ -62,6 +62,7 @@ button { border: 0; border-radius: 6px; background: #b54719; color: #fff; cursor
 .status-badge { display: inline-block; padding: .2rem .55rem; border-radius: 999px; font-weight: 600; }
 .status-available { background: #d1e7dd; color: #0f5132; }
 .status-borrowed { background: #fff3cd; color: #664d03; }
+.status-reserved { background: #cfe2ff; color: #084298; }
 .status-inactive { background: #e2e3e5; color: #41464b; }
 
 @media (max-width: 600px) {

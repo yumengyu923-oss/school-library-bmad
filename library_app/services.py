@@ -42,6 +42,8 @@ class ReturnReceipt:
     book_id: int
     copy_id: int
     returned_at: str
+    hold_id: int | None = None
+    hold_expires_at: str | None = None
 
 
 @dataclass(frozen=True)
@@ -144,6 +146,13 @@ def _loan_times(now: datetime | None) -> tuple[str, str]:
         borrowed_at,
         due.strftime("%Y-%m-%dT%H:%M:%SZ"),
     )
+
+
+def _add_hours(timestamp: str, hours: int) -> str:
+    moment = datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ").replace(
+        tzinfo=timezone.utc
+    )
+    return (moment + timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def create_book(database_path: str, title: str, author: str, isbn: str) -> int:
@@ -274,6 +283,13 @@ def deactivate_copy(database_path: str, copy_id: int) -> int:
         if active_loan is not None:
             raise Conflict({"copy": "馆藏副本仍在借阅中，不能停用。"})
 
+        active_hold = connection.execute(
+            "SELECT 1 FROM reservation_holds WHERE copy_id = ? AND released_at IS NULL",
+            (copy_id,),
+        ).fetchone()
+        if active_hold is not None:
+            raise Conflict({"copy": "馆藏副本已被预约保留，不能停用。"})
+
         connection.execute(
             "UPDATE copies SET is_active = 0 WHERE id = ? AND is_active = 1",
             (copy_id,),
@@ -318,6 +334,17 @@ def borrow_copy(
             raise NotFound("馆藏副本不存在")
         if not copy["is_active"]:
             raise Conflict({"copy": "馆藏副本当前不可借。"})
+
+        active_hold = connection.execute(
+            """
+            SELECT 1
+            FROM reservation_holds
+            WHERE copy_id = ? AND released_at IS NULL
+            """,
+            (copy_id,),
+        ).fetchone()
+        if active_hold is not None:
+            raise Conflict({"copy": "馆藏副本当前已被预约保留。"})
 
         active_loan = connection.execute(
             "SELECT 1 FROM loans WHERE copy_id = ? AND returned_at IS NULL",
@@ -432,12 +459,49 @@ def return_loan(
             "UPDATE loans SET returned_at = ? WHERE id = ? AND returned_at IS NULL",
             (returned_at, loan_id),
         )
+        queued_reservation = connection.execute(
+            """
+            SELECT id
+            FROM reservations
+            WHERE book_id = ? AND status = 'queued'
+            ORDER BY created_at ASC, id ASC
+            LIMIT 1
+            """,
+            (loan["book_id"],),
+        ).fetchone()
+        hold_id = None
+        hold_expires_at = None
+        if queued_reservation is not None:
+            hold_expires_at = _add_hours(returned_at, 24)
+            connection.execute(
+                """
+                UPDATE reservations
+                SET status = 'held', updated_at = ?
+                WHERE id = ? AND status = 'queued'
+                """,
+                (returned_at, queued_reservation["id"]),
+            )
+            hold_id = connection.execute(
+                """
+                INSERT INTO reservation_holds (
+                    reservation_id, copy_id, held_at, expires_at, released_at
+                ) VALUES (?, ?, ?, ?, NULL)
+                """,
+                (
+                    queued_reservation["id"],
+                    loan["copy_id"],
+                    returned_at,
+                    hold_expires_at,
+                ),
+            ).lastrowid
         connection.commit()
         return ReturnReceipt(
             loan_id=loan_id,
             book_id=loan["book_id"],
             copy_id=loan["copy_id"],
             returned_at=returned_at,
+            hold_id=hold_id,
+            hold_expires_at=hold_expires_at,
         )
     except sqlite3.OperationalError as error:
         connection.rollback()
@@ -505,6 +569,12 @@ def create_reservation(
                   FROM loans
                   WHERE loans.copy_id = copies.id
                     AND loans.returned_at IS NULL
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM reservation_holds
+                  WHERE reservation_holds.copy_id = copies.id
+                    AND reservation_holds.released_at IS NULL
               )
             LIMIT 1
             """,

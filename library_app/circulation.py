@@ -49,6 +49,8 @@ class ReservationListItem:
     status: str
     created_at: str
     queue_position: int | None
+    hold_barcode: str | None
+    hold_expires_at: str | None
 
 
 @dataclass(frozen=True)
@@ -166,9 +168,15 @@ def list_personal_reservations(
                       )
                 )
                 ELSE NULL
-            END AS queue_position
+            END AS queue_position,
+            hold_copy.barcode AS hold_barcode,
+            active_hold.expires_at AS hold_expires_at
         FROM reservations AS reservation
         JOIN books ON books.id = reservation.book_id
+        LEFT JOIN reservation_holds AS active_hold
+          ON active_hold.reservation_id = reservation.id
+         AND active_hold.released_at IS NULL
+        LEFT JOIN copies AS hold_copy ON hold_copy.id = active_hold.copy_id
         WHERE reservation.user_id = ?
           AND reservation.status IN ('queued', 'held')
         ORDER BY reservation.created_at DESC, reservation.id DESC

@@ -8,7 +8,7 @@
     {% if reservation_list.items %}
       <div class="table-scroll">
         <table class="catalog-table">
-          <thead><tr><th scope="col">书目</th><th scope="col">状态</th><th scope="col">创建时间</th><th scope="col">排队位置</th><th scope="col">操作</th></tr></thead>
+          <thead><tr><th scope="col">书目</th><th scope="col">状态</th><th scope="col">创建时间</th><th scope="col">排队位置</th><th scope="col">保留副本</th><th scope="col">保留截止（UTC）</th><th scope="col">操作</th></tr></thead>
           <tbody>
             {% for reservation in reservation_list.items %}
               <tr data-reservation-id="{{ reservation.id }}">
@@ -16,6 +16,8 @@
                 <td>{{ '排队中' if reservation.status == 'queued' else '已保留' }}</td>
                 <td>{{ reservation.created_at }}</td>
                 <td>{{ reservation.queue_position if reservation.queue_position is not none else '—' }}</td>
+                <td>{{ reservation.hold_barcode or '—' }}</td>
+                <td>{{ reservation.hold_expires_at or '—' }}</td>
                 <td>
                   {% if reservation.status == 'queued' %}
                     <form method="post" action="{{ url_for('main.cancel_reservation_route', reservation_id=reservation.id) }}" class="inline-form">
