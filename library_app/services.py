@@ -52,6 +52,13 @@ class ReservationReceipt:
     queue_position: int
 
 
+@dataclass(frozen=True)
+class CancellationReceipt:
+    reservation_id: int
+    book_id: int
+    cancelled_at: str
+
+
 def _validate_book(title: str, author: str, isbn: str) -> ValidatedBook:
     cleaned = {
         "title": title.strip(),
@@ -548,6 +555,71 @@ def create_reservation(
     except sqlite3.IntegrityError as error:
         connection.rollback()
         _raise_active_reservation_conflict(error)
+    except sqlite3.OperationalError as error:
+        connection.rollback()
+        _raise_lock_conflict(error)
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+def cancel_reservation(
+    database_path: str,
+    user_id: int,
+    reservation_id: int,
+    *,
+    now: datetime | None = None,
+) -> CancellationReceipt:
+    if not 1 <= user_id <= _MAX_SQLITE_INTEGER:
+        raise NotFound("用户不存在")
+    if not 1 <= reservation_id <= _MAX_SQLITE_INTEGER:
+        raise NotFound("预约不存在")
+    cancelled_at = _utc_timestamp(now)
+
+    connection = connect_database(database_path)
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        user = connection.execute(
+            "SELECT role FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+        if user is None:
+            raise NotFound("用户不存在")
+        if user["role"] != "student":
+            raise Forbidden("只有学生账户可以取消预约")
+
+        reservation = connection.execute(
+            """
+            SELECT user_id, book_id, status, created_at
+            FROM reservations
+            WHERE id = ?
+            """,
+            (reservation_id,),
+        ).fetchone()
+        if reservation is None:
+            raise NotFound("预约不存在")
+        if reservation["user_id"] != user_id:
+            raise Forbidden("只能取消自己的预约")
+        if reservation["status"] != "queued":
+            raise Conflict({"reservation": "该预约当前不能取消。"})
+        if cancelled_at < reservation["created_at"]:
+            raise ValueError("取消时间不得早于预约创建时间")
+
+        connection.execute(
+            """
+            UPDATE reservations
+            SET status = 'cancelled', updated_at = ?
+            WHERE id = ? AND status = 'queued'
+            """,
+            (cancelled_at, reservation_id),
+        )
+        connection.commit()
+        return CancellationReceipt(
+            reservation_id=reservation_id,
+            book_id=reservation["book_id"],
+            cancelled_at=cancelled_at,
+        )
     except sqlite3.OperationalError as error:
         connection.rollback()
         _raise_lock_conflict(error)

@@ -13,6 +13,7 @@
         <div class="session-info">
           {% if g.user['role'] == 'student' %}
             <a class="admin-link" href="{{ url_for('main.personal_loans') }}">我的借阅</a>
+            <a class="admin-link" href="{{ url_for('main.personal_reservations') }}">我的预约</a>
           {% endif %}
           {% if g.user['role'] == 'admin' %}
             <a class="admin-link" href="{{ url_for('admin.index') }}">管理首页</a>

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}我的预约 · 学校图书馆{% endblock %}
+
+{% block content %}
+  <section>
+    <h1>我的预约</h1>
+    {% if reservation_list.items %}
+      <div class="table-scroll">
+        <table class="catalog-table">
+          <thead><tr><th scope="col">书目</th><th scope="col">状态</th><th scope="col">创建时间</th><th scope="col">排队位置</th><th scope="col">操作</th></tr></thead>
+          <tbody>
+            {% for reservation in reservation_list.items %}
+              <tr data-reservation-id="{{ reservation.id }}">
+                <td><a href="{{ url_for('main.book_detail', book_id=reservation.book_id) }}">{{ reservation.title }}</a></td>
+                <td>{{ '排队中' if reservation.status == 'queued' else '已保留' }}</td>
+                <td>{{ reservation.created_at }}</td>
+                <td>{{ reservation.queue_position if reservation.queue_position is not none else '—' }}</td>
+                <td>
+                  {% if reservation.status == 'queued' %}
+                    <form method="post" action="{{ url_for('main.cancel_reservation_route', reservation_id=reservation.id) }}" class="inline-form">
+                      <button type="submit" class="secondary-button">取消预约</button>
+                    </form>
+                  {% else %}
+                    <span aria-label="暂不可取消">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-state">你目前没有有效预约。</p>
+    {% endif %}
+  </section>
+{% endblock %}

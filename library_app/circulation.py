@@ -41,6 +41,21 @@ class AdminLoanList:
     as_of: str
 
 
+@dataclass(frozen=True)
+class ReservationListItem:
+    id: int
+    book_id: int
+    title: str
+    status: str
+    created_at: str
+    queue_position: int | None
+
+
+@dataclass(frozen=True)
+class PersonalReservationList:
+    items: list[ReservationListItem]
+
+
 def list_personal_loans(
     connection: sqlite3.Connection, user_id: int, view: str | None
 ) -> PersonalLoanList:
@@ -122,4 +137,44 @@ def list_admin_loans(
         status=normalized_status,
         items=[AdminLoanListItem(**dict(row)) for row in rows],
         as_of=as_of,
+    )
+
+
+def list_personal_reservations(
+    connection: sqlite3.Connection, user_id: int
+) -> PersonalReservationList:
+    rows = connection.execute(
+        """
+        SELECT
+            reservation.id,
+            books.id AS book_id,
+            books.title,
+            reservation.status,
+            reservation.created_at,
+            CASE
+                WHEN reservation.status = 'queued' THEN (
+                    SELECT COUNT(*)
+                    FROM reservations AS queued
+                    WHERE queued.book_id = reservation.book_id
+                      AND queued.status = 'queued'
+                      AND (
+                          queued.created_at < reservation.created_at
+                          OR (
+                              queued.created_at = reservation.created_at
+                              AND queued.id <= reservation.id
+                          )
+                      )
+                )
+                ELSE NULL
+            END AS queue_position
+        FROM reservations AS reservation
+        JOIN books ON books.id = reservation.book_id
+        WHERE reservation.user_id = ?
+          AND reservation.status IN ('queued', 'held')
+        ORDER BY reservation.created_at DESC, reservation.id DESC
+        """,
+        (user_id,),
+    ).fetchall()
+    return PersonalReservationList(
+        items=[ReservationListItem(**dict(row)) for row in rows]
     )

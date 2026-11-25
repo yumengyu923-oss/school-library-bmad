@@ -14,10 +14,15 @@ from flask import (
 
 from .auth import login_required, student_required
 from .catalog import get_book_detail, search_books
-from .circulation import list_personal_loans
+from .circulation import list_personal_loans, list_personal_reservations
 from .db import get_db
 from .domain import Conflict, Forbidden, NotFound
-from .services import borrow_copy, create_reservation, return_loan
+from .services import (
+    borrow_copy,
+    cancel_reservation,
+    create_reservation,
+    return_loan,
+)
 
 bp = Blueprint("main", __name__)
 
@@ -34,6 +39,28 @@ def _render_loans_unavailable():
             error_message="系统暂时无法读取借阅记录，请稍后重试。",
         ),
         500,
+    )
+
+
+def _render_reservations_unavailable():
+    return (
+        render_template(
+            "errors/500.html",
+            error_heading="暂时无法读取预约",
+            error_message="系统暂时无法读取预约信息，请稍后重试。",
+        ),
+        500,
+    )
+
+
+def _render_reservation_not_found():
+    return (
+        render_template(
+            "errors/404.html",
+            not_found_heading="预约不存在",
+            not_found_message="请求的预约不存在或无法访问。",
+        ),
+        404,
     )
 
 
@@ -160,3 +187,35 @@ def reserve_book(book_id: int):
 
     flash(f"预约成功，当前排队位置：{receipt.queue_position}。", "success")
     return redirect(url_for("main.book_detail", book_id=receipt.book_id), code=303)
+
+
+@bp.get("/reservations")
+@student_required
+def personal_reservations():
+    try:
+        reservation_list = list_personal_reservations(get_db(), g.user["id"])
+    except sqlite3.Error:
+        return _render_reservations_unavailable()
+    return render_template(
+        "reservations.html", reservation_list=reservation_list
+    )
+
+
+@bp.post("/reservations/<int:reservation_id>/cancel")
+@student_required
+def cancel_reservation_route(reservation_id: int):
+    try:
+        cancel_reservation(
+            current_app.config["DATABASE"], g.user["id"], reservation_id
+        )
+    except NotFound:
+        return _render_reservation_not_found()
+    except Conflict as error:
+        return render_template("errors/conflict.html", message=str(error)), 409
+    except Forbidden:
+        abort(403, description="当前账户没有权限取消该预约。")
+    except sqlite3.Error:
+        return _render_reservations_unavailable()
+
+    flash("预约已取消。", "success")
+    return redirect(url_for("main.personal_reservations"), code=303)
