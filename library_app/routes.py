@@ -14,6 +14,7 @@ from flask import (
 
 from .auth import login_required, student_required
 from .catalog import get_book_detail, search_books
+from .circulation import list_personal_loans
 from .db import get_db
 from .domain import Conflict, Forbidden, NotFound
 from .services import borrow_copy, return_loan
@@ -23,6 +24,17 @@ bp = Blueprint("main", __name__)
 
 def _render_catalog_unavailable():
     return render_template("errors/500.html"), 500
+
+
+def _render_loans_unavailable():
+    return (
+        render_template(
+            "errors/500.html",
+            error_heading="暂时无法读取借阅记录",
+            error_message="系统暂时无法读取借阅记录，请稍后重试。",
+        ),
+        500,
+    )
 
 
 def _render_copy_not_found():
@@ -116,3 +128,15 @@ def return_loan_route(loan_id: int):
 
     flash(f"归还成功，归还时间：{receipt.returned_at}。", "success")
     return redirect(url_for("main.book_detail", book_id=receipt.book_id), code=303)
+
+
+@bp.get("/loans")
+@student_required
+def personal_loans():
+    try:
+        loan_list = list_personal_loans(
+            get_db(), g.user["id"], request.args.get("view")
+        )
+    except sqlite3.Error:
+        return _render_loans_unavailable()
+    return render_template("loans.html", loan_list=loan_list)

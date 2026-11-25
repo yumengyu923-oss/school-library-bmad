@@ -11,6 +11,9 @@
       <a class="brand" href="{{ url_for('main.index') }}">学校图书馆</a>
       {% if g.user %}
         <div class="session-info">
+          {% if g.user['role'] == 'student' %}
+            <a class="admin-link" href="{{ url_for('main.personal_loans') }}">我的借阅</a>
+          {% endif %}
           {% if g.user['role'] == 'admin' %}
             <a class="admin-link" href="{{ url_for('admin.index') }}">管理首页</a>
           {% endif %}

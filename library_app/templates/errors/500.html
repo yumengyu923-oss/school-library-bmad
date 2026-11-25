@@ -1,10 +1,13 @@
 {% extends 'base.html' %}
 
-{% block title %}暂时无法读取书目 · 学校图书馆{% endblock %}
+{% set heading = error_heading|default('暂时无法读取书目') %}
+{% set message = error_message|default('系统暂时无法读取书目信息，请稍后重试。') %}
+
+{% block title %}{{ heading }} · 学校图书馆{% endblock %}
 
 {% block content %}
   <section>
-    <h1>暂时无法读取书目</h1>
-    <p>系统暂时无法读取书目信息，请稍后重试。</p>
+    <h1>{{ heading }}</h1>
+    <p>{{ message }}</p>
   </section>
 {% endblock %}

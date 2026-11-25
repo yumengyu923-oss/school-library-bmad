@@ -52,6 +52,8 @@ button { border: 0; border-radius: 6px; background: #b54719; color: #fff; cursor
 .empty-state { padding: 1rem; border-left: 4px solid #5b7083; background: #fff; }
 .pagination { display: flex; gap: 1rem; }
 .pagination a { color: #8f3515; font-weight: 600; }
+.record-tabs { display: flex; gap: 1rem; margin: 1rem 0; }
+.record-tabs a[aria-current="page"] { font-weight: 700; text-decoration-thickness: 3px; }
 .book-detail { display: grid; gap: 1rem; }
 .book-metadata { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; }
 .book-metadata div { padding: .75rem; background: #fff; border-left: 4px solid #5b7083; }

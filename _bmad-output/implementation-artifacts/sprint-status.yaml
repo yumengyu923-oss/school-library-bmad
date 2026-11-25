@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:57
-last_updated: 11-25-2026 06:45
+last_updated: 11-25-2026 07:15
 project: 学校图书馆借阅管理系统
 project_key: NOKEY
 tracking_system: file-system
@@ -48,7 +48,7 @@ development_status:
   2-1-原子借阅一个可借馆藏副本: review
   2-2-执行借阅上限和重复借阅规则: review
   2-3-归还自己的馆藏副本: review
-  2-4-查看个人借阅记录: backlog
+  2-4-查看个人借阅记录: review
   2-5-管理员查看全部借阅记录: backlog
   epic-2-retrospective: optional
 

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}我的借阅 · 学校图书馆{% endblock %}
+
+{% block content %}
+  <section>
+    <h1>我的借阅</h1>
+    <nav class="record-tabs" aria-label="借阅记录筛选">
+      <a href="{{ url_for('main.personal_loans', view='current') }}" {% if loan_list.view == 'current' %}aria-current="page"{% endif %}>当前借阅</a>
+      <a href="{{ url_for('main.personal_loans', view='history') }}" {% if loan_list.view == 'history' %}aria-current="page"{% endif %}>历史借阅</a>
+    </nav>
+
+    {% if loan_list.items %}
+      <div class="table-scroll">
+        <table class="catalog-table">
+          <thead>
+            <tr>
+              <th scope="col">书目</th>
+              <th scope="col">馆藏条码</th>
+              <th scope="col">借出时间</th>
+              <th scope="col">应还时间</th>
+              {% if loan_list.view == 'history' %}<th scope="col">归还时间</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for loan in loan_list.items %}
+              <tr data-loan-id="{{ loan.id }}">
+                <td><a href="{{ url_for('main.book_detail', book_id=loan.book_id) }}">{{ loan.title }}</a></td>
+                <td>{{ loan.barcode }}</td>
+                <td>{{ loan.borrowed_at }}</td>
+                <td>{{ loan.due_at }}</td>
+                {% if loan_list.view == 'history' %}<td>{{ loan.returned_at }}</td>{% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif loan_list.view == 'current' %}
+      <p class="empty-state">你目前没有正在借阅的馆藏副本。</p>
+    {% else %}
+      <p class="empty-state">你目前没有已归还的历史借阅记录。</p>
+    {% endif %}
+  </section>
+{% endblock %}
