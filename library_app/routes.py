@@ -1,11 +1,22 @@
 import sqlite3
 
-from flask import Blueprint, render_template, request
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
-from .auth import login_required
+from .auth import login_required, student_required
 from .catalog import get_book_detail, search_books
 from .db import get_db
-from .domain import NotFound
+from .domain import Conflict, Forbidden, NotFound
+from .services import borrow_copy
 
 bp = Blueprint("main", __name__)
 
@@ -14,9 +25,20 @@ def _render_catalog_unavailable():
     return render_template("errors/500.html"), 500
 
 
+def _render_copy_not_found():
+    return (
+        render_template(
+            "errors/404.html",
+            not_found_heading="馆藏副本不存在",
+            not_found_message="请求的馆藏副本不存在或已被移除。",
+        ),
+        404,
+    )
+
+
 @bp.app_errorhandler(403)
-def forbidden(_error):
-    return render_template("errors/403.html"), 403
+def forbidden(error):
+    return render_template("errors/403.html", forbidden_message=error.description), 403
 
 
 @bp.get("/")
@@ -43,3 +65,23 @@ def book_detail(book_id: int):
     except sqlite3.Error:
         return _render_catalog_unavailable()
     return render_template("book_detail.html", detail=detail)
+
+
+@bp.post("/copies/<int:copy_id>/borrow")
+@student_required
+def borrow(copy_id: int):
+    try:
+        receipt = borrow_copy(
+            current_app.config["DATABASE"], g.user["id"], copy_id
+        )
+    except NotFound:
+        return _render_copy_not_found()
+    except Conflict as error:
+        return render_template("errors/conflict.html", message=str(error)), 409
+    except Forbidden:
+        abort(403, description="当前账户没有访问此学生功能的权限。")
+    except sqlite3.Error:
+        return _render_catalog_unavailable()
+
+    flash(f"借阅成功，应还时间：{receipt.due_at}。", "success")
+    return redirect(url_for("main.book_detail", book_id=receipt.book_id), code=303)

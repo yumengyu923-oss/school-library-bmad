@@ -23,23 +23,27 @@
     {% if detail.copies %}
       <div class="table-scroll">
         <table class="catalog-table copy-table">
-          <thead><tr><th scope="col">条码</th><th scope="col">状态</th>{% if g.user['role'] == 'admin' %}<th scope="col">管理</th>{% endif %}</tr></thead>
+          <thead><tr><th scope="col">条码</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
           <tbody>
             {% for copy in detail.copies %}
               <tr data-copy-id="{{ copy.id }}" data-copy-status="{{ copy.status }}">
                 <td>{{ copy.barcode }}</td>
                 <td><span class="status-badge status-{{ copy.status }}">{{ copy.status_label }}</span></td>
-                {% if g.user['role'] == 'admin' %}
-                  <td>
-                    {% if copy.status == 'available' %}
+                <td>
+                  {% if copy.status == 'available' %}
+                    {% if g.user['role'] == 'admin' %}
                       <form method="post" action="{{ url_for('admin.deactivate_copy_route', copy_id=copy.id) }}" class="inline-form">
                         <button type="submit" class="secondary-button">停用</button>
                       </form>
-                    {% else %}
-                      <span aria-label="无需操作">—</span>
+                    {% elif g.user['role'] == 'student' %}
+                      <form method="post" action="{{ url_for('main.borrow', copy_id=copy.id) }}" class="inline-form">
+                        <button type="submit">借阅</button>
+                      </form>
                     {% endif %}
-                  </td>
-                {% endif %}
+                  {% else %}
+                    <span aria-label="无需操作">—</span>
+                  {% endif %}
+                </td>
               </tr>
             {% endfor %}
           </tbody>

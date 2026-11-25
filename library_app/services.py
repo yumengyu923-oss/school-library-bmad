@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 
 from .catalog import fold_search_text, is_valid_isbn, normalize_isbn
 from .db import connect_database
-from .domain import Conflict, NotFound, ValidationError
+from .domain import Conflict, Forbidden, NotFound, ValidationError
 
 _MAX_SQLITE_INTEGER = 2**63 - 1
 
@@ -23,6 +24,15 @@ class ValidatedBook:
 @dataclass(frozen=True)
 class ValidatedCopy:
     barcode: str
+
+
+@dataclass(frozen=True)
+class LoanReceipt:
+    loan_id: int
+    book_id: int
+    copy_id: int
+    borrowed_at: str
+    due_at: str
 
 
 def _validate_book(title: str, author: str, isbn: str) -> ValidatedBook:
@@ -68,6 +78,34 @@ def _raise_copy_conflict(error: sqlite3.IntegrityError) -> None:
     if getattr(error, "sqlite_errorname", "") == "SQLITE_CONSTRAINT_UNIQUE":
         raise Conflict({"barcode": "馆藏条码已存在。"}) from None
     raise error
+
+
+def _raise_active_loan_conflict(error: sqlite3.IntegrityError) -> None:
+    if getattr(error, "sqlite_errorname", "") == "SQLITE_CONSTRAINT_UNIQUE":
+        raise Conflict({"copy": "馆藏副本当前不可借。"}) from None
+    raise error
+
+
+def _raise_lock_conflict(error: sqlite3.OperationalError) -> None:
+    error_code = getattr(error, "sqlite_errorcode", None)
+    if error_code is not None and error_code & 0xFF in {
+        sqlite3.SQLITE_BUSY,
+        sqlite3.SQLITE_LOCKED,
+    }:
+        raise Conflict({"copy": "系统正忙，请稍后重试借阅。"}) from None
+    raise error
+
+
+def _loan_times(now: datetime | None) -> tuple[str, str]:
+    moment = now or datetime.now(timezone.utc)
+    if moment.tzinfo is None or moment.utcoffset() is None:
+        raise ValueError("借阅时间必须包含时区信息")
+    borrowed = moment.astimezone(timezone.utc).replace(microsecond=0)
+    due = borrowed + timedelta(days=30)
+    return (
+        borrowed.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        due.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    )
 
 
 def create_book(database_path: str, title: str, author: str, isbn: str) -> int:
@@ -191,12 +229,87 @@ def deactivate_copy(database_path: str, copy_id: int) -> int:
         if copy is None:
             raise NotFound("馆藏副本不存在")
 
+        active_loan = connection.execute(
+            "SELECT 1 FROM loans WHERE copy_id = ? AND returned_at IS NULL",
+            (copy_id,),
+        ).fetchone()
+        if active_loan is not None:
+            raise Conflict({"copy": "馆藏副本仍在借阅中，不能停用。"})
+
         connection.execute(
             "UPDATE copies SET is_active = 0 WHERE id = ? AND is_active = 1",
             (copy_id,),
         )
         connection.commit()
         return copy["book_id"]
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+def borrow_copy(
+    database_path: str,
+    user_id: int,
+    copy_id: int,
+    *,
+    now: datetime | None = None,
+) -> LoanReceipt:
+    if not 1 <= user_id <= _MAX_SQLITE_INTEGER:
+        raise NotFound("用户不存在")
+    if not 1 <= copy_id <= _MAX_SQLITE_INTEGER:
+        raise NotFound("馆藏副本不存在")
+    borrowed_at, due_at = _loan_times(now)
+
+    connection = connect_database(database_path)
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        user = connection.execute(
+            "SELECT role FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+        if user is None:
+            raise NotFound("用户不存在")
+        if user["role"] != "student":
+            raise Forbidden("只有学生账户可以借阅馆藏副本")
+
+        copy = connection.execute(
+            "SELECT book_id, is_active FROM copies WHERE id = ?", (copy_id,)
+        ).fetchone()
+        if copy is None:
+            raise NotFound("馆藏副本不存在")
+        if not copy["is_active"]:
+            raise Conflict({"copy": "馆藏副本当前不可借。"})
+
+        active_loan = connection.execute(
+            "SELECT 1 FROM loans WHERE copy_id = ? AND returned_at IS NULL",
+            (copy_id,),
+        ).fetchone()
+        if active_loan is not None:
+            raise Conflict({"copy": "馆藏副本当前不可借。"})
+
+        cursor = connection.execute(
+            """
+            INSERT INTO loans (user_id, copy_id, borrowed_at, due_at, returned_at)
+            VALUES (?, ?, ?, ?, NULL)
+            """,
+            (user_id, copy_id, borrowed_at, due_at),
+        )
+        loan_id = cursor.lastrowid
+        connection.commit()
+        return LoanReceipt(
+            loan_id=loan_id,
+            book_id=copy["book_id"],
+            copy_id=copy_id,
+            borrowed_at=borrowed_at,
+            due_at=due_at,
+        )
+    except sqlite3.IntegrityError as error:
+        connection.rollback()
+        _raise_active_loan_conflict(error)
+    except sqlite3.OperationalError as error:
+        connection.rollback()
+        _raise_lock_conflict(error)
     except Exception:
         connection.rollback()
         raise

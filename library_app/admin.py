@@ -188,6 +188,8 @@ def deactivate_copy_route(copy_id: int):
         book_id = deactivate_copy(current_app.config["DATABASE"], copy_id)
     except NotFound:
         return _render_copy_not_found()
+    except Conflict as error:
+        return render_template("errors/conflict.html", message=str(error)), 409
     except sqlite3.Error:
         return _render_database_error()
 

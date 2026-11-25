@@ -103,7 +103,21 @@ def admin_required(view):
         if g.user is None:
             return _redirect_to_login()
         if g.user["role"] != "admin":
-            abort(403)
+            abort(403, description="当前账户没有访问此管理功能的权限。")
+        return view(**kwargs)
+
+    return wrapped_view
+
+
+def student_required(view):
+    """要求当前用户为学生；匿名用户仍先进入登录流程。"""
+
+    @wraps(view)
+    def wrapped_view(**kwargs):
+        if g.user is None:
+            return _redirect_to_login()
+        if g.user["role"] != "student":
+            abort(403, description="当前账户没有访问此学生功能的权限。")
         return view(**kwargs)
 
     return wrapped_view

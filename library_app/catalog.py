@@ -156,23 +156,39 @@ def get_book_detail(connection: sqlite3.Connection, book_id: int) -> BookDetail:
 
     rows = connection.execute(
         """
-        SELECT id, barcode, is_active
+        SELECT
+            copies.id,
+            copies.barcode,
+            copies.is_active,
+            EXISTS (
+                SELECT 1
+                FROM loans
+                WHERE loans.copy_id = copies.id
+                  AND loans.returned_at IS NULL
+            ) AS is_borrowed
         FROM copies
-        WHERE book_id = ?
-        ORDER BY id ASC
+        WHERE copies.book_id = ?
+        ORDER BY copies.id ASC
         """,
         (book_id,),
     ).fetchall()
     rows = sorted(rows, key=lambda row: (row["barcode"].casefold(), row["id"]))
-    copies = [
-        CopyView(
-            id=row["id"],
-            barcode=row["barcode"],
-            status="available" if row["is_active"] else "inactive",
-            status_label="可借" if row["is_active"] else "已停用",
+    copies = []
+    for row in rows:
+        if not row["is_active"]:
+            status, status_label = "inactive", "已停用"
+        elif row["is_borrowed"]:
+            status, status_label = "borrowed", "已借出"
+        else:
+            status, status_label = "available", "可借"
+        copies.append(
+            CopyView(
+                id=row["id"],
+                barcode=row["barcode"],
+                status=status,
+                status_label=status_label,
+            )
         )
-        for row in rows
-    ]
 
     return BookDetail(
         id=book["id"],

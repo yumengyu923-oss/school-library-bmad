@@ -38,3 +38,21 @@ CREATE TABLE IF NOT EXISTS copies (
 
 CREATE INDEX IF NOT EXISTS idx_copies_book_barcode_id
     ON copies (book_id, barcode COLLATE NOCASE, id);
+
+CREATE TABLE IF NOT EXISTS loans (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    copy_id INTEGER NOT NULL REFERENCES copies(id) ON DELETE RESTRICT,
+    borrowed_at TEXT NOT NULL,
+    due_at TEXT NOT NULL,
+    returned_at TEXT,
+    CHECK (due_at > borrowed_at),
+    CHECK (returned_at IS NULL OR returned_at >= borrowed_at)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_loans_active_copy
+    ON loans (copy_id)
+    WHERE returned_at IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_loans_user_borrowed
+    ON loans (user_id, borrowed_at DESC, id DESC);
