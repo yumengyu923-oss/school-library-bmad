@@ -60,3 +60,21 @@ CREATE INDEX IF NOT EXISTS idx_loans_user_borrowed
 CREATE INDEX IF NOT EXISTS idx_loans_user_active
     ON loans (user_id, copy_id)
     WHERE returned_at IS NULL;
+
+CREATE TABLE IF NOT EXISTS reservations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE RESTRICT,
+    status TEXT NOT NULL CHECK (
+        status IN ('queued', 'held', 'completed', 'cancelled', 'expired')
+    ),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reservations_active_user_book
+    ON reservations (user_id, book_id)
+    WHERE status IN ('queued', 'held');
+
+CREATE INDEX IF NOT EXISTS idx_reservations_book_queue
+    ON reservations (book_id, status, created_at, id);

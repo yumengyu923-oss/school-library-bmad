@@ -17,6 +17,11 @@
     </dl>
 
     <h2>馆藏副本</h2>
+    {% if g.user['role'] == 'student' and detail.available_copies == 0 %}
+      <form method="post" action="{{ url_for('main.reserve_book', book_id=detail.id) }}">
+        <button type="submit">加入预约队列</button>
+      </form>
+    {% endif %}
     {% if g.user['role'] == 'admin' %}
       <p><a class="button-link" href="{{ url_for('admin.new_copy', book_id=detail.id) }}">新增馆藏副本</a></p>
     {% endif %}

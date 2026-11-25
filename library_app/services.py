@@ -44,6 +44,14 @@ class ReturnReceipt:
     returned_at: str
 
 
+@dataclass(frozen=True)
+class ReservationReceipt:
+    reservation_id: int
+    book_id: int
+    created_at: str
+    queue_position: int
+
+
 def _validate_book(title: str, author: str, isbn: str) -> ValidatedBook:
     cleaned = {
         "title": title.strip(),
@@ -92,6 +100,12 @@ def _raise_copy_conflict(error: sqlite3.IntegrityError) -> None:
 def _raise_active_loan_conflict(error: sqlite3.IntegrityError) -> None:
     if getattr(error, "sqlite_errorname", "") == "SQLITE_CONSTRAINT_UNIQUE":
         raise Conflict({"copy": "馆藏副本当前不可借。"}) from None
+    raise error
+
+
+def _raise_active_reservation_conflict(error: sqlite3.IntegrityError) -> None:
+    if getattr(error, "sqlite_errorname", "") == "SQLITE_CONSTRAINT_UNIQUE":
+        raise Conflict({"reservation": "你已经在该书目的预约队列中。"}) from None
     raise error
 
 
@@ -418,6 +432,122 @@ def return_loan(
             copy_id=loan["copy_id"],
             returned_at=returned_at,
         )
+    except sqlite3.OperationalError as error:
+        connection.rollback()
+        _raise_lock_conflict(error)
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+def create_reservation(
+    database_path: str,
+    user_id: int,
+    book_id: int,
+    *,
+    now: datetime | None = None,
+) -> ReservationReceipt:
+    if not 1 <= user_id <= _MAX_SQLITE_INTEGER:
+        raise NotFound("用户不存在")
+    if not 1 <= book_id <= _MAX_SQLITE_INTEGER:
+        raise NotFound("书目不存在")
+    created_at = _utc_timestamp(now)
+
+    connection = connect_database(database_path)
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        user = connection.execute(
+            "SELECT role FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+        if user is None:
+            raise NotFound("用户不存在")
+        if user["role"] != "student":
+            raise Forbidden("只有学生账户可以预约书目")
+
+        book_exists = connection.execute(
+            "SELECT 1 FROM books WHERE id = ?", (book_id,)
+        ).fetchone()
+        if book_exists is None:
+            raise NotFound("书目不存在")
+
+        active_loan = connection.execute(
+            """
+            SELECT 1
+            FROM loans
+            JOIN copies ON copies.id = loans.copy_id
+            WHERE loans.user_id = ?
+              AND copies.book_id = ?
+              AND loans.returned_at IS NULL
+            LIMIT 1
+            """,
+            (user_id, book_id),
+        ).fetchone()
+        if active_loan is not None:
+            raise Conflict({"reservation": "你已经借阅了这本书，不能重复预约。"})
+
+        available_copy = connection.execute(
+            """
+            SELECT 1
+            FROM copies
+            WHERE copies.book_id = ?
+              AND copies.is_active = 1
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM loans
+                  WHERE loans.copy_id = copies.id
+                    AND loans.returned_at IS NULL
+              )
+            LIMIT 1
+            """,
+            (book_id,),
+        ).fetchone()
+        if available_copy is not None:
+            raise Conflict({"reservation": "该书目仍有可借副本，请直接借阅。"})
+
+        active_reservation = connection.execute(
+            """
+            SELECT 1
+            FROM reservations
+            WHERE user_id = ? AND book_id = ?
+              AND status IN ('queued', 'held')
+            """,
+            (user_id, book_id),
+        ).fetchone()
+        if active_reservation is not None:
+            raise Conflict({"reservation": "你已经在该书目的预约队列中。"})
+
+        cursor = connection.execute(
+            """
+            INSERT INTO reservations (
+                user_id, book_id, status, created_at, updated_at
+            ) VALUES (?, ?, 'queued', ?, ?)
+            """,
+            (user_id, book_id, created_at, created_at),
+        )
+        reservation_id = cursor.lastrowid
+        queue_position = connection.execute(
+            """
+            SELECT COUNT(*)
+            FROM reservations
+            WHERE book_id = ? AND status = 'queued'
+              AND (
+                  created_at < ? OR (created_at = ? AND id <= ?)
+              )
+            """,
+            (book_id, created_at, created_at, reservation_id),
+        ).fetchone()[0]
+        connection.commit()
+        return ReservationReceipt(
+            reservation_id=reservation_id,
+            book_id=book_id,
+            created_at=created_at,
+            queue_position=queue_position,
+        )
+    except sqlite3.IntegrityError as error:
+        connection.rollback()
+        _raise_active_reservation_conflict(error)
     except sqlite3.OperationalError as error:
         connection.rollback()
         _raise_lock_conflict(error)

@@ -17,7 +17,7 @@ from .catalog import get_book_detail, search_books
 from .circulation import list_personal_loans
 from .db import get_db
 from .domain import Conflict, Forbidden, NotFound
-from .services import borrow_copy, return_loan
+from .services import borrow_copy, create_reservation, return_loan
 
 bp = Blueprint("main", __name__)
 
@@ -140,3 +140,23 @@ def personal_loans():
     except sqlite3.Error:
         return _render_loans_unavailable()
     return render_template("loans.html", loan_list=loan_list)
+
+
+@bp.post("/books/<int:book_id>/reservations")
+@student_required
+def reserve_book(book_id: int):
+    try:
+        receipt = create_reservation(
+            current_app.config["DATABASE"], g.user["id"], book_id
+        )
+    except NotFound:
+        return render_template("errors/404.html"), 404
+    except Conflict as error:
+        return render_template("errors/conflict.html", message=str(error)), 409
+    except Forbidden:
+        abort(403, description="当前账户没有访问此学生功能的权限。")
+    except sqlite3.Error:
+        return _render_catalog_unavailable()
+
+    flash(f"预约成功，当前排队位置：{receipt.queue_position}。", "success")
+    return redirect(url_for("main.book_detail", book_id=receipt.book_id), code=303)
