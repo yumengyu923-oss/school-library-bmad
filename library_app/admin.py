@@ -12,6 +12,7 @@ from flask import (
 
 from .auth import admin_required
 from .catalog import get_book_detail
+from .circulation import list_admin_loans
 from .db import get_db
 from .domain import Conflict, NotFound, ValidationError
 from .services import create_book, create_copy, deactivate_copy, update_book
@@ -65,6 +66,17 @@ def _render_copy_not_found():
 
 def _render_database_error():
     return render_template("errors/500.html"), 500
+
+
+def _render_loans_database_error():
+    return (
+        render_template(
+            "errors/500.html",
+            error_heading="暂时无法读取借阅记录",
+            error_message="系统暂时无法读取借阅记录，请稍后重试。",
+        ),
+        500,
+    )
 
 
 def _render_copy_form(
@@ -195,3 +207,13 @@ def deactivate_copy_route(copy_id: int):
 
     flash("馆藏副本已停用。", "success")
     return redirect(url_for("main.book_detail", book_id=book_id), code=303)
+
+
+@bp.get("/loans")
+@admin_required
+def loans():
+    try:
+        loan_list = list_admin_loans(get_db(), request.args.get("status"))
+    except sqlite3.Error:
+        return _render_loans_database_error()
+    return render_template("admin/loans.html", loan_list=loan_list)

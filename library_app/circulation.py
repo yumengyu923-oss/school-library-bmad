@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 
 @dataclass(frozen=True)
@@ -19,6 +20,25 @@ class LoanListItem:
 class PersonalLoanList:
     view: str
     items: list[LoanListItem]
+
+
+@dataclass(frozen=True)
+class AdminLoanListItem:
+    id: int
+    username: str
+    book_id: int
+    title: str
+    barcode: str
+    borrowed_at: str
+    due_at: str
+    returned_at: str | None
+
+
+@dataclass(frozen=True)
+class AdminLoanList:
+    status: str
+    items: list[AdminLoanListItem]
+    as_of: str
 
 
 def list_personal_loans(
@@ -51,4 +71,55 @@ def list_personal_loans(
     return PersonalLoanList(
         view=normalized_view,
         items=[LoanListItem(**dict(row)) for row in rows],
+    )
+
+
+def list_admin_loans(
+    connection: sqlite3.Connection,
+    status: str | None,
+    *,
+    now: datetime | None = None,
+) -> AdminLoanList:
+    normalized_status = status if status in {"active", "returned", "overdue"} else "active"
+    moment = now or datetime.now(timezone.utc)
+    if moment.tzinfo is None or moment.utcoffset() is None:
+        raise ValueError("查询时间必须包含时区信息")
+    as_of = moment.astimezone(timezone.utc).replace(microsecond=0).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
+
+    if normalized_status == "returned":
+        status_filter = "loans.returned_at IS NOT NULL"
+        parameters: tuple[object, ...] = ()
+    elif normalized_status == "overdue":
+        status_filter = "loans.returned_at IS NULL AND loans.due_at < ?"
+        parameters = (as_of,)
+    else:
+        status_filter = "loans.returned_at IS NULL"
+        parameters = ()
+
+    rows = connection.execute(
+        f"""
+        SELECT
+            loans.id,
+            users.username,
+            books.id AS book_id,
+            books.title,
+            copies.barcode,
+            loans.borrowed_at,
+            loans.due_at,
+            loans.returned_at
+        FROM loans
+        JOIN users ON users.id = loans.user_id
+        JOIN copies ON copies.id = loans.copy_id
+        JOIN books ON books.id = copies.book_id
+        WHERE {status_filter}
+        ORDER BY loans.borrowed_at DESC, loans.id DESC
+        """,
+        parameters,
+    ).fetchall()
+    return AdminLoanList(
+        status=normalized_status,
+        items=[AdminLoanListItem(**dict(row)) for row in rows],
+        as_of=as_of,
     )
