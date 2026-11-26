@@ -66,6 +66,8 @@ def init_db() -> None:
     demo_users = (
         ("student", generate_password_hash("student123"), "student"),
         ("admin", generate_password_hash("admin123"), "admin"),
+        ("student2", generate_password_hash("student2123"), "student"),
+        ("student3", generate_password_hash("student3123"), "student"),
     )
     connection.executemany(
         """

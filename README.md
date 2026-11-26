@@ -1,6 +1,6 @@
 # 学校图书馆借阅管理系统
 
-本仓库是“软件项目管理”课程的 BMAD-Method 作业。当前实现从 Story 1.1 开始逐步构建，规划产物位于 `_bmad-output/`。
+本仓库是“软件项目管理”课程的 BMAD-Method 作业，选题为学校图书馆借阅管理系统。3 个 Epic、15 个 Story 的代码与自动化审查已经完成；规划产物位于 `_bmad-output/`。所有 Story 暂时保持 `review`，因为实验 A 对照组、最终人工演示验收和 10 分钟录屏尚未完成。
 
 ## 环境
 
@@ -26,17 +26,19 @@ uv run flask --app library_app run --debug
 | 角色 | 用户名 | 密码 |
 | --- | --- | --- |
 | 学生 | `student` | `student123` |
+| 学生（预约演示） | `student2` | `student2123` |
+| 学生（队列演示） | `student3` | `student3123` |
 | 管理员 | `admin` | `admin123` |
 
-数据库初始化命令可以重复执行，不会删除已有数据，也不会创建重复演示账户。
+数据库初始化命令可以重复执行，不会删除已有数据，也不会创建重复演示账户。三个学生账号用于在录屏中演示借阅、多人预约与保留顺延，不代表真实部署的账号方案。
 
 登录后首页提供书目检索：题名和作者支持大小写无关的部分匹配，完整 ISBN 会先移除空格和连字符再精确匹配；空查询显示每页最多 20 条的书目列表。初始化会加入 8 条明确标注的课程演示书目。
 
 点击检索结果中的题名可以查看书目详情和实体馆藏副本。启用且没有有效借阅的副本显示“可借”，存在有效借阅时显示“已借出”；停用副本显示“已停用”且不计入可借数量。
 
-学生可在书目详情页借阅具体的“可借”副本。借阅在显式事务中完成，成功后副本显示“已借出”，应还时间为借出 UTC 时间后 30 天；已借出或已停用副本不能重复借阅。每名学生最多同时持有 5 条有效借阅，且不能同时借阅同一书目的多个副本。个人借阅记录页、管理员记录筛选和预约规则将在后续 Story 中按顺序实现。
+学生可在书目详情页借阅具体的“可借”副本。借阅在显式事务中完成，成功后副本显示“已借出”，应还时间为借出 UTC 时间后 30 天；已借出、已停用或为他人保留的副本不能借阅。每名学生最多同时持有 5 条有效借阅，且不能同时借阅同一书目的多个副本。
 
-当前借阅人可在同一书目详情页归还副本。归还会写入 UTC 时间而不删除历史记录；在尚无预约的当前阶段，启用副本归还后立即恢复“可借”，并释放借阅上限和同书限制名额。其他学生不会看到该借阅的归还入口。
+当前借阅人可在同一书目详情页归还副本。归还会写入 UTC 时间而不删除历史记录；没有预约时，启用副本立即恢复“可借”，并释放借阅上限和同书限制名额；存在预约队列时，同一事务为队首生成 24 小时保留。其他学生不会看到该借阅的归还入口。
 
 学生登录后可从顶部“我的借阅”进入个人记录页，在“当前借阅”和“历史借阅”之间切换；页面只按当前会话用户查询，不接受客户端指定其他学生。
 
@@ -54,6 +56,8 @@ uv run pytest -q
 
 测试数据库创建在 pytest 临时目录中，不会写入 `instance/library.db`。
 
+2026-11-26 增补多人演示账户后，216 项全量测试通过（117.48s），认证定向测试 17 项通过（8.90s）。20 个独立连接竞争同一副本的测试连续 10 次通过；详细证据见 [`final-acceptance-report.md`](_bmad-output/implementation-artifacts/final-acceptance-report.md)。
+
 复现书目检索性能证据：
 
 ```powershell
@@ -62,6 +66,21 @@ uv run python scripts/benchmark_search.py
 
 脚本使用临时数据库生成 5,000 条数据，预热后执行 100 次登录态 HTTP 检索，并将环境、测量方法和最近秩 p95 写入 `_bmad-output/implementation-artifacts/search-performance-report.md`；不会修改演示数据库。
 
+## 课程交付证据
+
+- [`decision-log.md`](decision-log.md)：18 条关键决策，其中 17 条明确修改或否决智能体输出。
+- [`retrospective.md`](retrospective.md)：项目复盘、实验 A 度量表和实验 B 教师豁免说明；未完成的数据明确留空。
+- [`traceability-matrix.md`](_bmad-output/implementation-artifacts/traceability-matrix.md)：FR/NFR→ADR→Story→测试矩阵，含两条评分抽查链。
+- [`demo-script.md`](_bmad-output/implementation-artifacts/demo-script.md)：10 分钟演示顺序、账号切换和录屏检查项。
+- [`final-acceptance-report.md`](_bmad-output/implementation-artifacts/final-acceptance-report.md)：已完成验证、剩余人工门槛和最终完成判定。
+- [`sprint-status.yaml`](_bmad-output/implementation-artifacts/sprint-status.yaml)：真实 Story 状态；人工验收前不批量改为 `done`。
+
+实验 B 不实施：操作者明确说明已获老师批准豁免。仓库不生成虚假的变更请求或影响分析；最终提交时建议附教师批准截图。
+
 ## AI 使用声明
 
-本项目允许并使用 AI 辅助。规划与实现基于 BMad Method 6.12.4；关键人机决策、实验 B 教师豁免说明和当前可核实的工具信息记录在 [`_bmad-output/decision-log.md`](_bmad-output/decision-log.md)。当前会话未向仓库暴露可核实的精确模型版本，最终提交前须由操作者从产品界面核对补入，不能猜测。最终复盘将记录在 `retrospective.md`。
+本项目允许并使用 AI 辅助。规划与实现基于 BMad Method 6.12.4，使用 OpenAI Codex 桌面环境、PowerShell、Git 与 pytest；AI 参与需求拆分、文档初稿、实现、测试设计和代码审查，操作者负责选题纠正、阶段批准、实验 B 豁免事实确认及最终人工验收。关键取舍记录在 [`decision-log.md`](decision-log.md)。当前仓库和命令行未暴露可核实的精确模型版本，最终提交前必须由操作者从产品界面填写真实版本，不能猜测或写成“最新版”。关键会话应以导出或截图形式随作业保留。
+
+## 最终完成标志
+
+只有同时满足以下条件才可把项目声明为完成：实验 A 的独立对照组及结论有原始证据；按照演示脚本完成并记录人工验收；10 分钟录屏可回放；精确模型版本和实验 B 豁免证明已附；15 个 Story 才从 `review` 转为 `done`，3 个 Epic 同步转为 `done`。目前实现和自动化证据已就绪，但这些人工门槛尚未全部满足。

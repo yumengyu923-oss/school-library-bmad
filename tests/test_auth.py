@@ -118,11 +118,20 @@ def test_demo_passwords_are_hashed(app):
             "SELECT username, password_hash FROM users ORDER BY username"
         ).fetchall()
 
-    assert [user["username"] for user in users] == ["admin", "student"]
+    assert [user["username"] for user in users] == [
+        "admin",
+        "student",
+        "student2",
+        "student3",
+    ]
     hashes = {user["username"]: user["password_hash"] for user in users}
     assert hashes["student"] != "student123"
+    assert hashes["student2"] != "student2123"
+    assert hashes["student3"] != "student3123"
     assert hashes["admin"] != "admin123"
     assert check_password_hash(hashes["student"], "student123")
+    assert check_password_hash(hashes["student2"], "student2123")
+    assert check_password_hash(hashes["student3"], "student3123")
     assert check_password_hash(hashes["admin"], "admin123")
 
 
@@ -144,9 +153,11 @@ def test_initialization_is_idempotent(app):
             "SELECT username, password_hash, role FROM users ORDER BY username"
         ).fetchall()
 
-    assert len(users) == 3
+    assert len(users) == 5
     users_by_name = {user["username"]: dict(user) for user in users}
     assert users_by_name["student"]["role"] == "admin"
+    assert users_by_name["student2"]["role"] == "student"
+    assert users_by_name["student3"]["role"] == "student"
     assert users_by_name["reader"] == {
         "username": "reader",
         "password_hash": reader_hash,
@@ -206,7 +217,7 @@ def test_init_db_command_initializes_fresh_database(tmp_path):
                 "SELECT username FROM users ORDER BY username"
             ).fetchall()
         ]
-    assert usernames == ["admin", "student"]
+    assert usernames == ["admin", "student", "student2", "student3"]
 
 
 def test_default_configuration_uses_instance_database_and_random_secret(monkeypatch):

@@ -79,6 +79,7 @@ context:
 - `users` 表以唯一用户名约束配合 `INSERT OR IGNORE` 提供幂等演示数据；重复初始化不会删除或覆盖已有数据。
 - 登录对未知用户使用虚拟密码哈希完成同类校验，并统一返回“用户名或密码错误”，避免直接泄露账户是否存在。
 - `next` 只接受站内绝对路径，外部 URL 会被拒绝并回到首页。
+- 最终演示准备阶段增补 `student2`、`student3` 两个幂等种子学生账号，使多人预约与保留链可以通过真实页面演示；不改变登录、角色或生产账号边界。
 - 测试最初因项目根目录未加入 pytest 导入路径而无法收集；在 `pyproject.toml` 增加 `pythonpath = ["."]` 后恢复收集。
 - 已在本地连续执行两次 `uv run flask --app library_app init-db`，两次均成功；自动化测试另验证重复初始化保留已有数据且不产生重复账户。
 - 三层独立审查共报告 28 条意见；逐条核实后修复可预测开发密钥、检索查询串丢失、跳转边界和测试盲区，并同步 sprint 状态。重复意见和不成立/低收益意见均保留在 Review Triage Log 中。
@@ -126,3 +127,4 @@ context:
 - `uv run flask --app library_app init-db`（连续执行两次）— passed：两次均成功，已有数据保持不变。
 - `uv run pytest tests/test_auth.py -q` — passed：17 项通过（4.37s）。
 - `uv run pytest -q` — passed：17 项通过（4.36s）。
+- 2026-11-26 最终演示准备：认证定向测试重新通过；新增断言覆盖四个演示账户的哈希、角色和重复初始化稳定性，最终全量证据见 `final-acceptance-report.md`。
