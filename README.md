@@ -1,6 +1,6 @@
 # 学校图书馆借阅管理系统
 
-本仓库是“软件项目管理”课程的 BMAD-Method 作业，选题为学校图书馆借阅管理系统。3 个 Epic、15 个 Story 的代码与自动化审查已经完成；规划产物位于 `_bmad-output/`。所有 Story 暂时保持 `review`，因为实验 A 对照组、最终人工演示验收和 10 分钟录屏尚未完成。
+本仓库是“软件项目管理”课程的 BMAD-Method 作业，选题为学校图书馆借阅管理系统。3 个 Epic、15 个 Story 的代码、自动化审查和实验 A 已完成；规划产物位于 `_bmad-output/`。所有 Story 暂时保持 `review`，因为最终人工演示验收和 10 分钟录屏尚未完成。
 
 ## 环境
 
@@ -68,8 +68,10 @@ uv run python scripts/benchmark_search.py
 
 ## 课程交付证据
 
-- [`decision-log.md`](decision-log.md)：18 条关键决策，其中 17 条明确修改或否决智能体输出。
-- [`retrospective.md`](retrospective.md)：项目复盘、实验 A 度量表和实验 B 教师豁免说明；未完成的数据明确留空。
+- [`decision-log.md`](decision-log.md)：19 条关键决策，其中 18 条明确修改或否决智能体输出。
+- [`retrospective.md`](retrospective.md)：项目复盘、实验 A 度量表、三问结论和实验 B 教师豁免说明。
+- [`experiment-a-report.md`](_bmad-output/implementation-artifacts/experiment-a-report.md)：干净对照组、首次失败复现、返工、五项指标和结论；X 的历史会话轮数无法可靠还原，明确标注而未猜测。
+- [`experiment-a-control-y.zip`](_bmad-output/implementation-artifacts/experiment-a-control-y.zip)：Y 最终代码证据，SHA-256 为 `15E5AD2AEFF790158DAF5308CB7C12755ACD510D82C1E71092C63D5B700E6C09`。
 - [`traceability-matrix.md`](_bmad-output/implementation-artifacts/traceability-matrix.md)：FR/NFR→ADR→Story→测试矩阵，含两条评分抽查链。
 - [`demo-script.md`](_bmad-output/implementation-artifacts/demo-script.md)：10 分钟演示顺序、账号切换和录屏检查项。
 - [`final-acceptance-report.md`](_bmad-output/implementation-artifacts/final-acceptance-report.md)：已完成验证、剩余人工门槛和最终完成判定。
@@ -83,4 +85,4 @@ uv run python scripts/benchmark_search.py
 
 ## 最终完成标志
 
-只有同时满足以下条件才可把项目声明为完成：实验 A 的独立对照组及结论有原始证据；按照演示脚本完成并记录人工验收；10 分钟录屏可回放；精确模型版本和实验 B 豁免证明已附；15 个 Story 才从 `review` 转为 `done`，3 个 Epic 同步转为 `done`。目前实现和自动化证据已就绪，但这些人工门槛尚未全部满足。
+只有同时满足以下条件才可把项目声明为完成：按照演示脚本完成并记录人工验收；10 分钟录屏可回放；精确模型版本和实验 B 豁免证明已附；15 个 Story 才从 `review` 转为 `done`，3 个 Epic 同步转为 `done`。实验 A、实现和自动化证据已就绪，但这些人工门槛尚未全部满足。
