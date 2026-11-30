@@ -1,0 +1,56 @@
+[
+  {
+    "key": "1-1-使用演示账户登录和退出",
+    "from": "review",
+    "to": "done",
+    "time": "2026-11-30T16:52:31+08:00",
+    "executor": "Codex AI Integration",
+    "acceptance_mode": "delegated-ai",
+    "evidence": "docs/process/acceptance-records.md"
+  },
+  {
+    "key": "1-2-按角色保护管理员功能",
+    "from": "review",
+    "to": "done",
+    "time": "2026-11-30T16:52:31+08:00",
+    "executor": "Codex AI Integration",
+    "acceptance_mode": "delegated-ai",
+    "evidence": "docs/process/acceptance-records.md"
+  },
+  {
+    "key": "1-3-按题名-作者或-isbn-检索书目",
+    "from": "review",
+    "to": "done",
+    "time": "2026-11-30T16:52:31+08:00",
+    "executor": "Codex AI Integration",
+    "acceptance_mode": "delegated-ai",
+    "evidence": "docs/process/acceptance-records.md"
+  },
+  {
+    "key": "1-4-查看书目和馆藏副本状态",
+    "from": "review",
+    "to": "done",
+    "time": "2026-11-30T16:52:31+08:00",
+    "executor": "Codex AI Integration",
+    "acceptance_mode": "delegated-ai",
+    "evidence": "docs/process/acceptance-records.md"
+  },
+  {
+    "key": "1-5-管理员新增和编辑书目",
+    "from": "review",
+    "to": "done",
+    "time": "2026-11-30T16:52:31+08:00",
+    "executor": "Codex AI Integration",
+    "acceptance_mode": "delegated-ai",
+    "evidence": "docs/process/acceptance-records.md"
+  },
+  {
+    "key": "1-6-管理员新增和停用馆藏副本",
+    "from": "review",
+    "to": "done",
+    "time": "2026-11-30T16:52:31+08:00",
+    "executor": "Codex AI Integration",
+    "acceptance_mode": "delegated-ai",
+    "evidence": "docs/process/acceptance-records.md"
+  }
+]

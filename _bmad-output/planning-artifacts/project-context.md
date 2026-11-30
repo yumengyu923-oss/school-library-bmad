@@ -56,7 +56,7 @@ HTTP 路由只验证输入、调用领域服务并转换响应。借阅、归还
 
 ### CTX-11：故事状态必须反映真实过程
 
-故事只可按 `draft → in-progress → review → done` 流转。开始实现前置为 `in-progress`；代码审查完成后置为 `review`；测试通过并完成人工验收后才能置为 `done`。禁止一次性把全部故事从 `draft` 改为 `done`。依据：课程过程证据要求。
+故事按实际 `draft/backlog → in-progress → review → done` 过程记录。开始实现前置为 `in-progress`，实施完成进入 `review`。2026-11-30起，本轮用户委托AI完成录屏外工作，技术done需通过独立AI审查、对应AC验证、实际运行验收及文档同步，并明确 `acceptance_mode: delegated-ai`；不表示真人签署或教师课堂通过。录屏作为独立交付项保留。禁止倒填历史，禁止从draft直接批量跳done。接手时的review快照与本轮逐Epic迁移证据均保留。依据：课程真实过程要求、用户委托范围、D-025。
 
 ### CTX-12：每个故事使用新的实现上下文
 
