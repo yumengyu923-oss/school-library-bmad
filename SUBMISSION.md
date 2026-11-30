@@ -4,7 +4,7 @@
 
 ## 当前结论
 
-本次于孟雨账号仓库的推送待执行。更新包中的“发布成功”指向胡颖账号下的另一仓库，不能代表本仓库已上传。本地技术交付已有验证，涵盖代码与修复、BMAD规划和实施产物、实验A、需求追溯、决策来源审计、15 Story技术验收及复盘。实验B按教师允许免做。
+项目已发布至于孟雨账号仓库；用户提供的PowerShell输出确认2026-11-30已将main从 `52b00fe` 更新至 `438bb23`，本地与origin/main同步。本地技术交付已有验证，涵盖代码与修复、BMAD规划和实施产物、实验A、需求追溯、决策来源审计、15 Story技术验收及复盘。实验B按教师允许免做。
 
 团队成员：于孟雨（2601027179）、胡颖（2601027180）。于孟雨负责GitHub发布；胡颖负责GitHub内容打包整理和录屏讲解。详细职责见[团队分工](docs/process/team-roles.md)。
 
@@ -24,7 +24,7 @@
 | Epic及项目复盘 | 已完成技术复盘 | [项目复盘](retrospective.md)、[实现产物](_bmad-output/implementation-artifacts/) |
 | 本地启动与交付结构 | 可复现检查通过 | [启动证据](docs/evidence/test-runs/clean-start.json)、[检查脚本](scripts/verify_delivery.py) |
 | 团队分工 | 两人职责及贡献归属说明 | [团队分工](docs/process/team-roles.md) |
-| GitHub发布 | 于孟雨目标仓库待推送 | [仓库](https://github.com/yumengyu923-oss/school-library-bmad) |
+| GitHub发布 | 已完成；文档修正提交438bb23已推送 | [仓库](https://github.com/yumengyu923-oss/school-library-bmad) |
 | 远端CI | 配置已提供，运行结果待核对 | [CI配置](.github/workflows/verify.yml) |
 | 10分钟录屏 | 待录制与发布 | [演示脚本](_bmad-output/implementation-artifacts/demo-script.md) |
 
