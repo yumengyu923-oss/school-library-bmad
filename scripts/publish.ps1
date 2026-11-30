@@ -3,15 +3,16 @@ $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
     $dirty = git -c "safe.directory=$PWD" status --porcelain
-    if ($dirty) { throw '工作区还有未提交内容，请先核对并提交自己的改动。' }
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot read Git working tree.' }
+    if ($dirty) { throw 'Uncommitted changes found. Review and commit your changes first.' }
     $branch = git -c "safe.directory=$PWD" branch --show-current
-    if (-not $branch) { throw '当前处于 detached HEAD，不能直接发布。' }
+    if ($LASTEXITCODE -ne 0 -or -not $branch) { throw 'Cannot publish: no current Git branch.' }
     $refs = git -c "safe.directory=$PWD" ls-remote --heads $Repository
-    if ($LASTEXITCODE -ne 0) { throw '无法访问仓库。请确认仓库存在且当前 Git 已登录并获授权。' }
-    if ($refs) { throw '远端已有分支。请先 fetch 并核对内容，脚本不会覆盖或强推。' }
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot access repository. Check the URL, Git login and permissions.' }
+    if ($refs) { throw 'Remote branches already exist. Fetch and review first. This script does not overwrite them.' }
     git -c "safe.directory=$PWD" push $Repository "${branch}:main"
-    if ($LASTEXITCODE -ne 0) { throw '推送未成功，请根据 Git 错误处理认证或网络问题。' }
-    Write-Host '推送完成。请在 GitHub 核对文件和提交历史。'
+    if ($LASTEXITCODE -ne 0) { throw 'Push failed. Check the Git authentication or network error above.' }
+    Write-Host 'Push completed. Verify files and commit history on GitHub.'
 } finally {
     Pop-Location
 }
