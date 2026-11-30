@@ -9,7 +9,8 @@ jobs:
   verify:
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # Python 3.13.5 has Ubuntu 24.04 builds; ubuntu-latest may advance.
+        os: [ubuntu-24.04, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
