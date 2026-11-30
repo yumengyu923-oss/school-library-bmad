@@ -1,0 +1,41 @@
+..F...............                                                       [100%]
+================================== FAILURES ===================================
+_________ test_naive_injected_time_is_rejected_before_database_write __________
+
+app = <Flask 'library_app'>
+
+    def test_naive_injected_time_is_rejected_before_database_write(app):
+        copy = _active_copy(app)
+    
+        with app.app_context(), pytest.raises(ValueError, match="时区"):
+>           borrow_copy(
+                app.config["DATABASE"],
+                _user_id(app),
+                copy["id"],
+                now=datetime(2026, 11, 25, 9, 30),
+            )
+
+tests\test_common_portable.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_common_portable.py:17: in borrow_copy
+    implementation_borrow_copy(database_path, user_id=user_id, copy_id=copy_id, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+database_path = 'C:\\Users\\Administrator\\AppData\\Local\\Temp\\pytest-of-Administrator\\pytest-12\\test_naive_injected_time_is_re0\\test-library.sqlite'
+copy_id = 1, user_id = 1, now = datetime.datetime(2026, 11, 25, 9, 30)
+
+    def borrow_copy(
+        database_path: str, copy_id: int, user_id: int, *, now: datetime | None = None
+    ) -> int:
+        """原子借出副本，返回所属书目 ID；借阅人必须来自已认证会话。"""
+        if not 1 <= copy_id <= _MAX_SQLITE_INTEGER:
+            raise NotFound("馆藏副本不存在")
+    
+        if now is not None and (now.tzinfo is None or now.utcoffset() is None):
+>           raise ValidationError({"now": "借出时间必须包含时区。"})
+E           library_app.domain.ValidationError: 借出时间必须包含时区。
+
+library_app\services.py:222: ValidationError
+=========================== short test summary info ===========================
+FAILED tests/test_common_portable.py::test_naive_injected_time_is_rejected_before_database_write
+1 failed, 17 passed in 23.69s

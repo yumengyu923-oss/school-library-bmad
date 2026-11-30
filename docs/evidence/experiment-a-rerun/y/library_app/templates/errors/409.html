@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}操作冲突 · 学校图书馆{% endblock %}
+{% block content %}
+  <h1>操作无法完成</h1>
+  <p>{{ message }}</p>
+  <p><a href="{{ url_for('main.index') }}">返回书目检索</a></p>
+{% endblock %}

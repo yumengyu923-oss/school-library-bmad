@@ -1,0 +1,23 @@
+[
+  {
+    "event": "first_submission",
+    "session_round": 1,
+    "time": "2026-11-30T16:24:12.490944+08:00",
+    "agent": "/root/experiment_x",
+    "self_reported_tests": 130
+  },
+  {
+    "event": "first_common_review",
+    "time": "2026-11-30T16:33:00.199081+08:00",
+    "harness": "test_borrowing_portable.py",
+    "passed": 18,
+    "failed": 0,
+    "review_passed": true
+  },
+  {
+    "event": "done",
+    "time": "2026-11-30T16:33:00.199081+08:00",
+    "session_rounds": 1,
+    "basis": "18 common tests passed and static checklist checked"
+  }
+]

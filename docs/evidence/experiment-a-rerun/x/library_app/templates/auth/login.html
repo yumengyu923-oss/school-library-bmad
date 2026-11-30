@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}登录 · 学校图书馆{% endblock %}
+
+{% block content %}
+  <section class="auth-card">
+    <h1>登录学校图书馆</h1>
+    <p class="demo-note">课程演示账户：student / student123，admin / admin123。请勿用于真实系统。</p>
+    <form method="post" class="stacked-form">
+      <label for="username">用户名</label>
+      <input id="username" name="username" autocomplete="username" required autofocus>
+      <label for="password">密码</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">登录</button>
+    </form>
+  </section>
+{% endblock %}

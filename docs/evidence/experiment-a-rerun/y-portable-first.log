@@ -1,0 +1,125 @@
+FFF..........F....                                                       [100%]
+================================== FAILURES ===================================
+________ test_student_borrows_available_copy_and_detail_shows_due_date ________
+
+client = <FlaskClient <Flask 'library_app'>>, app = <Flask 'library_app'>
+
+    def test_student_borrows_available_copy_and_detail_shows_due_date(client, app):
+        copy = _active_copy(app)
+        _login(client)
+    
+        response = client.post(f"/copies/{copy['id']}/borrow")
+    
+        assert response.status_code == 303
+        assert response.headers["Location"].endswith(f"/books/{copy['book_id']}")
+        with app.app_context():
+            loan = get_db().execute(
+                "SELECT * FROM loans WHERE copy_id = ?", (copy["id"],)
+            ).fetchone()
+        assert loan["user_id"] == _user_id(app)
+        assert loan["returned_at"] is None
+        borrowed = datetime.strptime(loan["borrowed_at"], "%Y-%m-%dT%H:%M:%SZ")
+        due = datetime.strptime(loan["due_at"], "%Y-%m-%dT%H:%M:%SZ")
+        assert due - borrowed == timedelta(days=30)
+    
+        detail = client.get(response.headers["Location"]).get_data(as_text=True)
+        assert "借阅成功" in detail
+>       assert loan["due_at"][:10] in detail
+E       assert '2026-12-30' in '<!doctype html>\n<html lang="zh-CN">\n  <head>\n    <meta charset="utf-8">\n    <meta name="viewport" content="width=...           \n          </tbody>\n        </table>\n      </div>\n    \n  </article>\n\n    </main>\n  </body>\n</html>'
+
+tests\test_common_portable.py:79: AssertionError
+___________ test_injected_time_is_converted_to_second_precision_utc ___________
+
+app = <Flask 'library_app'>
+
+    def test_injected_time_is_converted_to_second_precision_utc(app):
+        copy = _active_copy(app)
+        student_id = _user_id(app)
+        supplied = datetime(
+            2026, 11, 25, 9, 30, 15, 987654, tzinfo=timezone(timedelta(hours=8))
+        )
+    
+        with app.app_context():
+>           receipt = borrow_copy(
+                app.config["DATABASE"], student_id, copy["id"], now=supplied
+            )
+
+tests\test_common_portable.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+database_path = 'C:\\Users\\Administrator\\AppData\\Local\\Temp\\pytest-of-Administrator\\pytest-11\\test_injected_time_is_converte0\\test-library.sqlite'
+user_id = 1, copy_id = 1
+kwargs = {'now': datetime.datetime(2026, 11, 25, 9, 30, 15, 987654, tzinfo=datetime.timezone(datetime.timedelta(seconds=28800)))}
+
+    def borrow_copy(database_path, user_id, copy_id, **kwargs):
+>       implementation_borrow_copy(database_path, user_id=user_id, copy_id=copy_id, **kwargs)
+E       TypeError: borrow_copy() got an unexpected keyword argument 'now'
+
+tests\test_common_portable.py:17: TypeError
+_________ test_naive_injected_time_is_rejected_before_database_write __________
+
+app = <Flask 'library_app'>
+
+    def test_naive_injected_time_is_rejected_before_database_write(app):
+        copy = _active_copy(app)
+    
+        with app.app_context(), pytest.raises(ValueError, match="时区"):
+>           borrow_copy(
+                app.config["DATABASE"],
+                _user_id(app),
+                copy["id"],
+                now=datetime(2026, 11, 25, 9, 30),
+            )
+
+tests\test_common_portable.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+database_path = 'C:\\Users\\Administrator\\AppData\\Local\\Temp\\pytest-of-Administrator\\pytest-11\\test_naive_injected_time_is_re0\\test-library.sqlite'
+user_id = 1, copy_id = 1
+kwargs = {'now': datetime.datetime(2026, 11, 25, 9, 30)}
+
+    def borrow_copy(database_path, user_id, copy_id, **kwargs):
+>       implementation_borrow_copy(database_path, user_id=user_id, copy_id=copy_id, **kwargs)
+E       TypeError: borrow_copy() got an unexpected keyword argument 'now'
+
+tests\test_common_portable.py:17: TypeError
+_______________ test_write_lock_timeout_becomes_domain_conflict _______________
+
+app = <Flask 'library_app'>
+
+    def test_write_lock_timeout_becomes_domain_conflict(app):
+        copy = _active_copy(app)
+        student_id = _user_id(app)
+        with app.app_context():
+            locker = connect_database(app.config["DATABASE"])
+            locker.execute("BEGIN IMMEDIATE")
+            try:
+                with pytest.raises(Conflict):
+>                   borrow_copy(app.config["DATABASE"], student_id, copy["id"])
+
+tests\test_common_portable.py:255: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_common_portable.py:17: in borrow_copy
+    implementation_borrow_copy(database_path, user_id=user_id, copy_id=copy_id, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+database_path = 'C:\\Users\\Administrator\\AppData\\Local\\Temp\\pytest-of-Administrator\\pytest-11\\test_write_lock_timeout_become0\\test-library.sqlite'
+copy_id = 1, user_id = 1
+
+    def borrow_copy(database_path: str, copy_id: int, user_id: int) -> int:
+        """原子借出副本，返回所属书目 ID；借阅人必须来自已认证会话。"""
+        if not 1 <= copy_id <= _MAX_SQLITE_INTEGER:
+            raise NotFound("馆藏副本不存在")
+    
+        connection = connect_database(database_path)
+        try:
+>           connection.execute("BEGIN IMMEDIATE")
+E           sqlite3.OperationalError: database is locked
+
+library_app\services.py:221: OperationalError
+=========================== short test summary info ===========================
+FAILED tests/test_common_portable.py::test_student_borrows_available_copy_and_detail_shows_due_date
+FAILED tests/test_common_portable.py::test_injected_time_is_converted_to_second_precision_utc
+FAILED tests/test_common_portable.py::test_naive_injected_time_is_rejected_before_database_write
+FAILED tests/test_common_portable.py::test_write_lock_timeout_becomes_domain_conflict
+4 failed, 14 passed in 24.04s

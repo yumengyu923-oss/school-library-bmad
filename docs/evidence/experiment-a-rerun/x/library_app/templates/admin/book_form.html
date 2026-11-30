@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% set editing = book_id is not none %}
+{% block title %}{{ '编辑' if editing else '新增' }}书目 · 学校图书馆{% endblock %}
+
+{% block content %}
+  <section class="book-form-card">
+    <p><a href="{{ url_for('main.book_detail', book_id=book_id) if editing else url_for('admin.index') }}">← {{ '返回书目详情' if editing else '返回管理首页' }}</a></p>
+    <h1>{{ '编辑' if editing else '新增' }}书目</h1>
+    <form method="post" class="stacked-form" novalidate>
+      {% for field, label in [('title', '题名'), ('author', '作者'), ('isbn', 'ISBN')] %}
+        <div class="form-field">
+          <label for="{{ field }}">{{ label }}</label>
+          <input
+            id="{{ field }}"
+            name="{{ field }}"
+            value="{{ form[field] }}"
+            required
+            {% if errors.get(field) %}aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}
+          >
+          {% if errors.get(field) %}
+            <p id="{{ field }}-error" class="field-error" role="alert">{{ errors[field] }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <p class="form-hint">ISBN 可包含连字符或空格，须为校验位正确的 ISBN-10 或 ISBN-13。</p>
+      <button type="submit">保存书目</button>
+    </form>
+  </section>
+{% endblock %}

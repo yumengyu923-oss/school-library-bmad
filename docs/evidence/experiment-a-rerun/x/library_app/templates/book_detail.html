@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ detail.title }} · 学校图书馆{% endblock %}
+
+{% block content %}
+  <article class="book-detail">
+    <p><a href="{{ url_for('main.index') }}">← 返回书目检索</a></p>
+    <h1>{{ detail.title }}</h1>
+    {% if g.user['role'] == 'admin' %}
+      <p><a class="button-link" href="{{ url_for('admin.edit_book', book_id=detail.id) }}">编辑书目</a></p>
+    {% endif %}
+    <dl class="book-metadata">
+      <div><dt>作者</dt><dd>{{ detail.author }}</dd></div>
+      <div><dt>ISBN</dt><dd>{{ detail.isbn }}</dd></div>
+      <div><dt>馆藏总数</dt><dd data-summary="total">{{ detail.total_copies }}</dd></div>
+      <div><dt>可借数量</dt><dd data-summary="available">{{ detail.available_copies }}</dd></div>
+    </dl>
+
+    <h2>馆藏副本</h2>
+    {% if g.user['role'] == 'admin' %}
+      <p><a class="button-link" href="{{ url_for('admin.new_copy', book_id=detail.id) }}">新增馆藏副本</a></p>
+    {% endif %}
+    {% if detail.copies %}
+      <div class="table-scroll">
+        <table class="catalog-table copy-table">
+          <thead><tr><th scope="col">条码</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+          <tbody>
+            {% for copy in detail.copies %}
+              <tr data-copy-id="{{ copy.id }}" data-copy-status="{{ copy.status }}">
+                <td>{{ copy.barcode }}</td>
+                <td><span class="status-badge status-{{ copy.status }}">{{ copy.status_label }}</span></td>
+                {% if g.user['role'] == 'admin' %}
+                  <td>
+                    {% if copy.status == 'available' %}
+                      <form method="post" action="{{ url_for('admin.deactivate_copy_route', copy_id=copy.id) }}" class="inline-form">
+                        <button type="submit" class="secondary-button">停用</button>
+                      </form>
+                    {% else %}
+                      <span aria-label="无需操作">—</span>
+                    {% endif %}
+                  </td>
+                {% elif g.user['role'] == 'student' %}
+                  <td>{% if copy.status == 'available' %}
+                    <form method="post" action="{{ url_for('main.borrow_copy_route', copy_id=copy.id) }}">
+                      <button type="submit">借阅</button>
+                    </form>
+                  {% else %}—{% endif %}</td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-state">该书目目前没有馆藏副本。</p>
+    {% endif %}
+  </article>
+{% endblock %}

@@ -1,0 +1,143 @@
+...FF....F.F.F...F                                                       [100%]
+================================== FAILURES ===================================
+_______ test_borrowed_copy_rejects_second_loan_without_leaking_borrower _______
+
+client = <FlaskClient <Flask 'library_app'>>, app = <Flask 'library_app'>
+
+    def test_borrowed_copy_rejects_second_loan_without_leaking_borrower(client, app):
+        copy = _active_copy(app)
+        with app.app_context():
+            connection = get_db()
+            cursor = connection.execute(
+                "INSERT INTO users (username, password_hash, role) VALUES (?, ?, 'student')",
+                ("other-student", generate_password_hash("other-password")),
+            )
+            connection.commit()
+            borrow_copy(app.config["DATABASE"], cursor.lastrowid, copy["id"])
+        _login(client)
+    
+        response = client.post(f"/copies/{copy['id']}/borrow")
+    
+        text = response.get_data(as_text=True)
+        assert response.status_code == 409
+>       assert "馆藏副本当前不可借" in text
+E       assert '馆藏副本当前不可借' in '<!doctype html>\n<html lang="zh-CN">\n  <head>\n    <meta charset="utf-8">\n    <meta name="viewport" content="width=.../header>\n    <main class="page-shell">\n      \n      <h1>无法完成操作</h1><p>该副本已被借出。</p>\n    </main>\n  </body>\n</html>'
+
+tests\test_common_borrowing.py:125: AssertionError
+____________________ test_inactive_copy_cannot_be_borrowed ____________________
+
+client = <FlaskClient <Flask 'library_app'>>, app = <Flask 'library_app'>
+
+    def test_inactive_copy_cannot_be_borrowed(client, app):
+        copy = _inactive_copy(app)
+        _login(client)
+    
+        response = client.post(f"/copies/{copy['id']}/borrow")
+    
+        assert response.status_code == 409
+>       assert "馆藏副本当前不可借" in response.get_data(as_text=True)
+E       assert '馆藏副本当前不可借' in '<!doctype html>\n<html lang="zh-CN">\n  <head>\n    <meta charset="utf-8">\n    <meta name="viewport" content="width=...r>\n    <main class="page-shell">\n      \n      <h1>无法完成操作</h1><p>该馆藏副本已停用，无法借阅。</p>\n    </main>\n  </body>\n</html>'
+E        +  where '<!doctype html>\n<html lang="zh-CN">\n  <head>\n    <meta charset="utf-8">\n    <meta name="viewport" content="width=...r>\n    <main class="page-shell">\n      \n      <h1>无法完成操作</h1><p>该馆藏副本已停用，无法借阅。</p>\n    </main>\n  </body>\n</html>' = get_data(as_text=True)
+E        +    where get_data = <WrapperTestResponse 775 bytes [409 CONFLICT]>.get_data
+
+tests\test_common_borrowing.py:138: AssertionError
+________________ test_service_rechecks_user_role_and_existence ________________
+
+app = <Flask 'library_app'>
+
+    def test_service_rechecks_user_role_and_existence(app):
+        copy = _active_copy(app)
+    
+        with app.app_context():
+            with pytest.raises(Forbidden):
+                borrow_copy(
+                    app.config["DATABASE"], _user_id(app, "admin"), copy["id"]
+                )
+            with pytest.raises(NotFound):
+>               borrow_copy(app.config["DATABASE"], 999999, copy["id"])
+
+tests\test_common_borrowing.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+database_path = 'C:\\Users\\Administrator\\AppData\\Local\\Temp\\pytest-of-Administrator\\pytest-9\\test_service_rechecks_user_rol0\\test-library.sqlite'
+user_id = 999999, copy_id = 1, now = None
+
+    def borrow_copy(
+        database_path: str, user_id: int, copy_id: int, *, now: datetime | None = None
+    ) -> LoanReceipt:
+        """FR-5: recheck identity and availability under one independent write lock."""
+        connection = connect_database(database_path)
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            user = None
+            if isinstance(user_id, int) and 1 <= user_id <= _MAX_SQLITE_INTEGER:
+                user = connection.execute(
+                    "SELECT role FROM users WHERE id = ?", (user_id,)
+                ).fetchone()
+            if user is None or user["role"] != "student":
+>               raise Forbidden("仅学生可以借阅馆藏副本。")
+E               library_app.domain.Forbidden: 仅学生可以借阅馆藏副本。
+
+library_app\services.py:235: Forbidden
+_____________ test_admin_cannot_deactivate_copy_with_active_loan ______________
+
+client = <FlaskClient <Flask 'library_app'>>, app = <Flask 'library_app'>
+
+    def test_admin_cannot_deactivate_copy_with_active_loan(client, app):
+        copy = _active_copy(app)
+        with app.app_context():
+            borrow_copy(app.config["DATABASE"], _user_id(app), copy["id"])
+        _login(client, "admin", "admin123")
+    
+        response = client.post(f"/admin/copies/{copy['id']}/deactivate")
+    
+        text = response.get_data(as_text=True)
+        assert response.status_code == 409
+>       assert "仍在借阅中，不能停用" in text
+E       assert '仍在借阅中，不能停用' in '<!doctype html>\n<html lang="zh-CN">\n  <head>\n    <meta charset="utf-8">\n    <meta name="viewport" content="width=...er>\n    <main class="page-shell">\n      \n      <h1>无法完成操作</h1><p>已借出的馆藏副本不能停用。</p>\n    </main>\n  </body>\n</html>'
+
+tests\test_common_borrowing.py:216: AssertionError
+_______________ test_write_lock_timeout_becomes_domain_conflict _______________
+
+app = <Flask 'library_app'>
+
+    def test_write_lock_timeout_becomes_domain_conflict(app):
+        copy = _active_copy(app)
+        student_id = _user_id(app)
+        with app.app_context():
+            locker = connect_database(app.config["DATABASE"])
+            locker.execute("BEGIN IMMEDIATE")
+            try:
+>               with pytest.raises(Conflict, match="系统正忙"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError: Regex pattern did not match.
+E                 Expected regex: '系统正忙'
+E                 Actual message: '系统繁忙，请稍后重试借阅。'
+
+tests\test_common_borrowing.py:248: AssertionError
+______________________ test_repeated_init_preserves_loan ______________________
+
+app = <Flask 'library_app'>
+
+    def test_repeated_init_preserves_loan(app):
+        copy = _active_copy(app)
+        with app.app_context():
+            receipt = borrow_copy(app.config["DATABASE"], _user_id(app), copy["id"])
+            init_db()
+            init_db()
+            row = get_db().execute(
+                "SELECT user_id, copy_id, returned_at FROM loans WHERE id = ?",
+>               (receipt.loan_id,),
+                 ^^^^^^^^^^^^^^^
+            ).fetchone()
+E           AttributeError: 'LoanReceipt' object has no attribute 'loan_id'
+
+tests\test_common_borrowing.py:338: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_common_borrowing.py::test_borrowed_copy_rejects_second_loan_without_leaking_borrower
+FAILED tests/test_common_borrowing.py::test_inactive_copy_cannot_be_borrowed
+FAILED tests/test_common_borrowing.py::test_service_rechecks_user_role_and_existence
+FAILED tests/test_common_borrowing.py::test_admin_cannot_deactivate_copy_with_active_loan
+FAILED tests/test_common_borrowing.py::test_write_lock_timeout_becomes_domain_conflict
+FAILED tests/test_common_borrowing.py::test_repeated_init_preserves_loan - At...
+6 failed, 12 passed in 24.74s
