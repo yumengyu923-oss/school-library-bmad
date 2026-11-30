@@ -2,6 +2,10 @@
 
 项目采用BMAD Method完成需求、架构、Story实施、评审与验证。当前包含3 Epic、15 Story；本轮AI技术验收已完成，录屏由用户另行完成，实验B按教师允许免做。团队成员：于孟雨（2601027179）、胡颖（2601027180）；演示由胡颖讲解。交付状态见 [SUBMISSION.md](SUBMISSION.md)。
 
+## 交付状态
+
+本次提交目标为 [于孟雨的GitHub仓库](https://github.com/yumengyu923-oss/school-library-bmad)，本地材料已整理，推送待执行。更新包记载的胡颖账号仓库发布属于另一仓库的历史记录。10分钟录屏待完成并添加链接，远端CI结果以实际运行核对。完整索引见[SUBMISSION.md](SUBMISSION.md)。
+
 ## 快速启动
 
 前提：Python3.13、uv。依赖版本锁定在uv.lock。

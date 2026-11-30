@@ -1,4 +1,4 @@
-param([string]$Repository = 'https://github.com/huy059916-lab/bmad-library-agile-project.git', [switch]$CheckOnly)
+param([string]$Repository = 'https://github.com/yumengyu923-oss/school-library-bmad.git', [switch]$CheckOnly)
 $ErrorActionPreference = 'Stop'
 $gitCommand = Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 $gitExe = if ($gitCommand) { $gitCommand.Source } else { $null }

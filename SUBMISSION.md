@@ -1,41 +1,41 @@
 # 提交状态与索引
 
-目标仓库：https://github.com/huy059916-lab/bmad-library-agile-project
+本次提交仓库：[学校图书馆借阅管理系统](https://github.com/yumengyu923-oss/school-library-bmad)
 
 ## 当前结论
 
-本地技术交付已完成验证：代码与修复、十类产物中的非视频部分、实验A、需求追溯、决策来源审计、15 Story技术验收及复盘。实验B允许免做，视频由用户另行完成。
+本次于孟雨账号仓库的推送待执行。更新包中的“发布成功”指向胡颖账号下的另一仓库，不能代表本仓库已上传。本地技术交付已有验证，涵盖代码与修复、BMAD规划和实施产物、实验A、需求追溯、决策来源审计、15 Story技术验收及复盘。实验B按教师允许免做。
 
-**尚不能宣称全部课程交付已完成：** 未认证访问目标仓库返回404，普通推送实际失败，错误为无法交互取得GitHub凭据，尚未证明远端上传成功；历史课堂门禁与两次Sprint会议记录未完整归档。团队成员为于孟雨（2601027179）、胡颖（2601027180），实际贡献依据提交与成果认领。
+团队成员：于孟雨（2601027179）、胡颖（2601027180）。于孟雨负责GitHub发布；胡颖负责GitHub内容打包整理和录屏讲解。详细职责见[团队分工](docs/process/team-roles.md)。
+
+录屏待完成并添加入口；远端CI结果需单独核对。历史课堂门禁和两次Sprint会议记录未完整归档，技术完成不替代课堂验收。
 
 ## 交付复核表
 
 | 项目 | 状态 | 入口 |
 |---|---|---|
-| Product Brief / PRD / Architecture / Epics / Context | 已核查及必要同步 | _bmad-output/planning-artifacts/ |
-| 决策日志 | 原19+本轮8=27；来源等级分开 | decision-log.md、decision-provenance.md |
-| 原始失败、修复与最终回归 | 218通过；失败保留 | docs/evidence/test-runs/ |
-| 15 Story AC | 62条通过，AI执行 | docs/process/acceptance-records.md |
-| Sprint状态 | 本轮逐Epic review→技术done | sprint-status.yaml、story-transitions.json |
-| 实验A | 配对复跑完成，方法局限披露 | experiment-a-report.md |
-| 实验B | 教师允许免做，用户确认来源 | 复盘范围说明 |
-| Epic与项目复盘 | 已完成，外部缺口跟踪 | retrospective.md、epic-*-retro文件 |
-| 本地启动与交付结构 | 可复现检查 | clean-start.json、verify_delivery.py |
-| 团队分工 | 于孟雨、胡颖；职责与贡献归属见分工表 | team-roles.md |
-| 录屏 | 本轮排除，未录制 | demo-script.md |
-| GitHub发布/远端CI | 尚未验证成功 | 下方发布说明 |
+| Product Brief / PRD / Architecture / Epics / Context | 已核查及同步 | [规划产物](_bmad-output/planning-artifacts/) |
+| 决策日志 | 27条；来源分级说明 | [决策日志](decision-log.md)、[来源审计](docs/process/decision-provenance.md) |
+| 回归测试 | 218通过；保留原始失败及修复证据 | [测试日志](docs/evidence/test-runs/) |
+| 15 Story AC | 62条通过，AI执行 | [验收记录](docs/process/acceptance-records.md) |
+| Sprint状态 | 按Epic完成技术验收迁移 | [状态](_bmad-output/implementation-artifacts/sprint-status.yaml)、[事件账](docs/evidence/process/story-transitions.json) |
+| 实验A | 配对复跑完成，披露方法局限 | [实验报告](_bmad-output/implementation-artifacts/experiment-a-report.md) |
+| 实验B | 教师允许免做 | [复盘](retrospective.md) |
+| Epic及项目复盘 | 已完成技术复盘 | [项目复盘](retrospective.md)、[实现产物](_bmad-output/implementation-artifacts/) |
+| 本地启动与交付结构 | 可复现检查通过 | [启动证据](docs/evidence/test-runs/clean-start.json)、[检查脚本](scripts/verify_delivery.py) |
+| 团队分工 | 两人职责及贡献归属说明 | [团队分工](docs/process/team-roles.md) |
+| GitHub发布 | 于孟雨目标仓库待推送 | [仓库](https://github.com/yumengyu923-oss/school-library-bmad) |
+| 远端CI | 配置已提供，运行结果待核对 | [CI配置](.github/workflows/verify.yml) |
+| 10分钟录屏 | 待录制与发布 | [演示脚本](_bmad-output/implementation-artifacts/demo-script.md) |
 
-## 发布
+## 后续提交
 
-本地Git保留全部原历史及本轮分阶段提交，origin已配置为目标地址。请先确认仓库存在、账号有权限，使用Git正常登录；不要在聊天里提供密码或token。若远端为空，运行 `scripts/publish.ps1`；脚本只做普通推送，不强推、不覆盖已有分支。远端已有内容时先fetch并核对，脚本会停止。
+录屏完成后，将视频放入同一项目的Release等可访问位置，并在README添加入口。远端CI是否通过以Actions实际运行结果为准。
 
-交付ZIP是源码和证据副本，不含运行库、环境、缓存或密钥。独立Git bundle保留全部提交，可以用 `git clone bmad-library-agile-project.bundle bmad-library-agile-project` 恢复历史，再配置远端。不要以一次“上传全部文件”替代原Git历史。
+本地已从随包bundle恢复原有main分支历史；上传时进入项目子目录，保留历史，采用普通推送，不强推。`scripts/publish.ps1`仅适用于首次发布空仓库。发布账号与历史提交作者分别记录，贡献以实际成果与提交认领。
 
-## 团队实际需补的信息
+## 证据范围
 
-成员工作认领、若存在的历史课堂/双Sprint记录。没有的历史保留缺失说明，不倒填签名、会议、教师截图或精确历史模型版本。
+干净本地克隆安装、两次幂等初始化及HTTP启动合计7.108秒；使用warm uv缓存，不代表冷网络下载耗时。21项交付结构检查通过，实验X/Y首版快照与清单逐文件SHA-256核对通过。
 
-
-## 本轮最终验证摘要
-
-干净本地克隆（不复制环境和运行数据库）安装、两次幂等初始化及HTTP启动合计7.108秒；使用warm uv缓存，不能代表冷网络下载耗时。21项交付结构检查通过，首版X/Y快照与清单SHA-256逐文件核对通过，当前交接文档链接无缺失。普通推送认证失败日志为 `docs/evidence/process/github-push-retry.log`；没有强推，也未改变远端。
+历史认证失败日志保留为当时的过程证据，不表示当前发布仍受阻。个人贡献认领、历史课堂与双Sprint资料以已有真实记录为准，不补造历史事件或签署。技术验收执行者、AI工具和模型可见范围见[AI使用声明](AI-USAGE.md)。
