@@ -52,11 +52,11 @@ development_status:
   2-5-管理员查看全部借阅记录: done
   epic-2-retrospective: optional
 
-  epic-3: in-progress
-  3-1-无可借副本时加入预约队列: review
-  3-2-查看并取消自己的预约: review
-  3-3-归还后为队首生成预约保留: review
-  3-4-完成预约借阅并处理过期保留: review
+  epic-3: done
+  3-1-无可借副本时加入预约队列: done
+  3-2-查看并取消自己的预约: done
+  3-3-归还后为队首生成预约保留: done
+  3-4-完成预约借阅并处理过期保留: done
   epic-3-retrospective: optional
 acceptance_mode: delegated-ai
 acceptance_evidence: docs/process/acceptance-records.md
