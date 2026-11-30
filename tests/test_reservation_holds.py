@@ -20,6 +20,17 @@ from library_app.services import (
 RETURNED_AT = datetime(2026, 11, 26, 1, 2, 3, tzinfo=timezone.utc)
 
 
+@pytest.fixture(autouse=True)
+def stable_hold_clock(monkeypatch):
+    """固定未显式注入的时钟，避免历史保留在日历推进后自动过期。"""
+    real_timestamp = services_module._utc_timestamp
+    monkeypatch.setattr(
+        services_module,
+        "_utc_timestamp",
+        lambda now=None: real_timestamp(RETURNED_AT if now is None else now),
+    )
+
+
 def _login(client, username: str = "student", password: str = "student123") -> None:
     response = client.post(
         "/auth/login", data={"username": username, "password": password}

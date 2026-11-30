@@ -5,6 +5,8 @@ _bmad/
 
 # Local Python environments and caches
 .venv/
+.tools/
+.private/
 __pycache__/
 *.py[cod]
 .pytest_cache/

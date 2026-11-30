@@ -13,6 +13,7 @@ from library_app.domain import Conflict
 from library_app.services import (
     borrow_copy,
     cancel_reservation,
+    create_copy,
     create_reservation,
     refresh_expired_holds,
     return_loan,
@@ -291,6 +292,54 @@ def test_holder_cannot_bypass_held_copy_by_borrowing_another_same_book_copy(app)
     assert _reservation(app, reservation.reservation_id)["status"] == "held"
     assert _holds(app, copy["id"])[0]["released_at"] is None
     assert _active_loan_count(app, other_copy_id) == 0
+
+
+def test_queued_student_borrowing_added_copy_completes_queue_and_frees_next(app):
+    with app.app_context():
+        copy = _single_active_copy(app)
+        borrower_id = _user_id(app)
+        queued_id = _add_student(app, "added-copy-queue")
+        next_id = _add_student(app, "added-copy-next")
+        database = app.config["DATABASE"]
+        original_loan = borrow_copy(database, borrower_id, copy["id"], now=HELD_AT)
+        queued = create_reservation(database, queued_id, copy["book_id"], now=HELD_AT)
+        next_reservation = create_reservation(database, next_id, copy["book_id"], now=HELD_AT)
+        added_copy_id = create_copy(database, copy["book_id"], "ADDED-FOR-QUEUED")
+
+        borrow_copy(database, queued_id, added_copy_id, now=BEFORE_EXPIRY)
+
+        assert _reservation(app, queued.reservation_id)["status"] == "completed"
+        return_loan(database, borrower_id, original_loan.loan_id, now=BEFORE_EXPIRY)
+        assert _reservation(app, next_reservation.reservation_id)["status"] == "held"
+        assert _holds(app, copy["id"])[0]["reservation_id"] == next_reservation.reservation_id
+
+
+def test_queue_completion_failure_rolls_back_new_loan_and_queue_state(app):
+    with app.app_context():
+        copy = _single_active_copy(app)
+        database = app.config["DATABASE"]
+        borrower_id = _user_id(app)
+        queued_id = _add_student(app, "added-copy-rollback")
+        borrow_copy(database, borrower_id, copy["id"], now=HELD_AT)
+        queued = create_reservation(database, queued_id, copy["book_id"], now=HELD_AT)
+        added_copy_id = create_copy(database, copy["book_id"], "ADDED-ROLLBACK")
+        with app.app_context():
+            connection = get_db()
+            connection.execute("""
+                CREATE TRIGGER fail_queued_completion
+                BEFORE UPDATE OF status ON reservations
+                WHEN OLD.status = 'queued' AND NEW.status = 'completed'
+                BEGIN
+                    SELECT RAISE(ABORT, 'forced queued completion failure');
+                END
+            """)
+            connection.commit()
+
+        with pytest.raises(sqlite3.IntegrityError, match="forced queued completion"):
+            borrow_copy(database, queued_id, added_copy_id, now=BEFORE_EXPIRY)
+
+        assert _active_loan_count(app, added_copy_id) == 0
+        assert _reservation(app, queued.reservation_id)["status"] == "queued"
 
 
 def test_completion_failure_rolls_back_loan_reservation_and_hold(app):

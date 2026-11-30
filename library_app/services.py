@@ -569,6 +569,17 @@ def borrow_copy(
                 """,
                 (borrowed_at, active_hold["id"]),
             )
+        else:
+            # 新增馆藏后，排队学生可能直接借到同书的公开副本。
+            # 需求已满足，必须原子地关闭排队资格，避免之后重复占用保留。
+            connection.execute(
+                """
+                UPDATE reservations
+                SET status = 'completed', updated_at = ?
+                WHERE user_id = ? AND book_id = ? AND status = 'queued'
+                """,
+                (borrowed_at, user_id, copy["book_id"]),
+            )
         connection.commit()
         return LoanReceipt(
             loan_id=loan_id,
