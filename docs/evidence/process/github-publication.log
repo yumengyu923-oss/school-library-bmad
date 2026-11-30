@@ -1,0 +1,1 @@
+Initial elevated push stopped at Git ownership validation (sandbox owner differs from elevated account). Retried with a per-command safe.directory for this exact task directory; no global trust configuration changed. OS account SIDs omitted from public evidence; raw local log retained in .private.

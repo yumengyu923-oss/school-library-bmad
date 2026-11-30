@@ -1,0 +1,30 @@
+{
+  "declared_method_version": "6.12.4",
+  "workflow_mode": {
+    "bmad-build": "rendered snapshot, oneshot repair; clean implementation handoff for experiment",
+    "bmad-retrospective": "headless explicit epics1,2,3"
+  },
+  "tool_files": [
+    {
+      "path": "_bmad/_config/manifest.yaml",
+      "sha256": "0f550741d40f72e85a959477ac676b7145405f47d4c76c542e81e83270aef7a2"
+    },
+    {
+      "path": ".agents/skills/bmad-build/SKILL.md",
+      "sha256": "1cdf5406965ba24236d2375739d839699eb56b619834490539d1bd3d5111f890"
+    },
+    {
+      "path": ".agents/skills/bmad-retrospective/SKILL.md",
+      "sha256": "d3f12423a0e456a7c2a25d5aa005df4eb4cb8c0b5cd400755b026c3c100b99dd"
+    }
+  ],
+  "activation": {
+    "config_resolver": "_bmad/scripts/resolve_config.py --project-root .",
+    "customization": "_bmad/scripts/resolve_customization.py --skill .agents/skills/bmad-retrospective --project-root . --key workflow",
+    "prepend_steps": [],
+    "append_steps": [],
+    "persistent_facts": []
+  },
+  "retrospective_verdict": "accepted-with-open-items",
+  "recording": "excluded-by-user"
+}

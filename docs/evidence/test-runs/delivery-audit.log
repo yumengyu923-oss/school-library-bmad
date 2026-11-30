@@ -1,0 +1,22 @@
+PASS product-brief.md
+PASS PRD.md
+PASS architecture.md
+PASS epics.md
+PASS project-context.md
+PASS decision-log.md
+PASS retrospective.md
+PASS README.md
+PASS SUBMISSION.md
+PASS sprint-status
+PASS at least 12 stories
+PASS at least 3 epics
+PASS at least 5 ADR with rejected alternatives
+PASS at least 8 implementation rules
+PASS at least 15 decisions
+PASS decision provenance
+PASS recorded full regression passed
+PASS 10 independent-connection runs
+PASS experiment x has submission and done events
+PASS experiment y has submission and done events
+PASS 15-story acceptance records
+Recording: excluded by user; historical human contributions are not synthesized.

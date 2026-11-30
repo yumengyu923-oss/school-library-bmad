@@ -12,7 +12,7 @@
 | NFR-1 | 20独立连接，连续10/10恰一成功 | concurrency-10-runs.json及10份日志 |
 | NFR-2 | 5000条、100请求、p95=2.785ms≤300ms | search-performance-report.md |
 | NFR-3 | 哈希、会话、角色更新、越权/脱敏测试通过 | 全量XML与权限用例 |
-| NFR-4 | 干净本地克隆按命令安装、初始化、启动 | clean-start.json（缓存/用时见该文件） |
+| NFR-4 | 干净本地克隆安装、两次初始化及HTTP启动7.108秒（warm缓存） | clean-start.json（缓存/用时见该文件） |
 | NFR-5 | 15Story/62AC逐条映射，实际浏览器链路 | acceptance-records.md、acceptance-index.json、10截图 |
 | 实验A | 同任务同基线复跑、统一评审、首版及返修链 | experiment-a-report.md和rerun目录 |
 | 实验B | 用户确认教师允许免做 | 不适用，未伪造实验 |

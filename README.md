@@ -12,7 +12,7 @@ uv run flask --app library_app init-db
 uv run flask --app library_app run
 ```
 
-打开 http://127.0.0.1:5000 。`init-db`可重复执行，不删除或覆盖已有业务数据。首次运行需下载依赖；本轮干净克隆启动证据见 `docs/evidence/test-runs/clean-start.json`，缓存条件单独披露。
+打开 http://127.0.0.1:5000 。`init-db`可重复执行，不删除或覆盖已有业务数据。首次运行需下载依赖；本轮干净本地克隆安装、两次初始化与HTTP启动合计7.108秒（warm uv缓存），证据见 `docs/evidence/test-runs/clean-start.json`，缓存条件单独披露。
 
 本机已准备好 `.venv`，也可直接执行：
 

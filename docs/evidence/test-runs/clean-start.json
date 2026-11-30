@@ -1,0 +1,67 @@
+{
+  "time": "2026-11-30T17:03:02.009573+08:00",
+  "commit": "a092ed645d15751b0e38b357ec82a68ee3da1e52",
+  "environment": "Windows11/Python3.13.5/uv0.13.10",
+  "clone": "local --no-hardlinks; no venv or runtime DB copied",
+  "dependency_cache": "warm shared uv cache; no claim of cold internet install",
+  "elapsed_seconds": 7.108,
+  "limit_seconds": 300,
+  "passed": true,
+  "http_status": 200,
+  "redirected_to_login": true,
+  "seed_users_before": 4,
+  "seed_users_after_repeat_init": 4,
+  "commands": [
+    {
+      "command": [
+        "git",
+        "clone",
+        "--local",
+        "--no-hardlinks",
+        "D:\\研究生\\课程\\计算机工程训练\\2026.11.30\\bmad-library-agile-project",
+        "D:\\研究生\\课程\\计算机工程训练\\2026.11.30\\bmad-library-agile-project\\.private\\clean-checkout-170254"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "Cloning into 'D:\\研究生\\课程\\计算机工程训练\\2026.11.30\\bmad-library-agile-project\\.private\\clean-checkout-170254'...\ndone.\n"
+    },
+    {
+      "command": [
+        "D:\\研究生\\课程\\计算机工程训练\\2026.11.30\\bmad-library-agile-project\\.tools\\python-packages\\bin\\uv.exe",
+        "sync",
+        "--frozen",
+        "--python",
+        "D:\\研究生\\课程\\计算机工程训练\\2026.11.30\\bmad-library-agile-project\\.tools\\python\\cpython-3.13-windows-x86_64-none\\python.exe"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "Using CPython 3.13.5 interpreter at: D:\\研究生\\课程\\计算机工程训练\\2026.11.30\\bmad-library-agile-project\\.tools\\python\\cpython-3.13-windows-x86_64-none\\python.exe\nCreating virtual environment at: .venv\nInstalled 13 packages in 96ms\n + blinker==1.9.0\n + click==8.5.1\n + colorama==0.4.6\n + flask==3.1.3\n + iniconfig==2.3.1\n + itsdangerous==2.2.0\n + jinja2==3.1.6\n + markupsafe==3.0.4\n + packaging==26.4\n + pluggy==1.7.0\n + pygments==2.21.0\n + pytest==9.2.0\n + werkzeug==3.1.9\n"
+    },
+    {
+      "command": [
+        "D:\\研究生\\课程\\计算机工程训练\\2026.11.30\\bmad-library-agile-project\\.private\\clean-checkout-170254\\.venv\\Scripts\\python.exe",
+        "-m",
+        "flask",
+        "--app",
+        "library_app",
+        "init-db"
+      ],
+      "returncode": 0,
+      "stdout": "数据库已初始化；已有数据保持不变。\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "D:\\研究生\\课程\\计算机工程训练\\2026.11.30\\bmad-library-agile-project\\.private\\clean-checkout-170254\\.venv\\Scripts\\python.exe",
+        "-m",
+        "flask",
+        "--app",
+        "library_app",
+        "init-db"
+      ],
+      "returncode": 0,
+      "stdout": "数据库已初始化；已有数据保持不变。\n",
+      "stderr": ""
+    }
+  ]
+}
