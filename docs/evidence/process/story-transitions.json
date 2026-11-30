@@ -52,5 +52,50 @@
     "executor": "Codex AI Integration",
     "acceptance_mode": "delegated-ai",
     "evidence": "docs/process/acceptance-records.md"
+  },
+  {
+    "key": "2-1-原子借阅一个可借馆藏副本",
+    "from": "review",
+    "to": "done",
+    "time": "2026-11-30T16:52:32+08:00",
+    "executor": "Codex AI Integration",
+    "acceptance_mode": "delegated-ai",
+    "evidence": "docs/process/acceptance-records.md"
+  },
+  {
+    "key": "2-2-执行借阅上限和重复借阅规则",
+    "from": "review",
+    "to": "done",
+    "time": "2026-11-30T16:52:32+08:00",
+    "executor": "Codex AI Integration",
+    "acceptance_mode": "delegated-ai",
+    "evidence": "docs/process/acceptance-records.md"
+  },
+  {
+    "key": "2-3-归还自己的馆藏副本",
+    "from": "review",
+    "to": "done",
+    "time": "2026-11-30T16:52:32+08:00",
+    "executor": "Codex AI Integration",
+    "acceptance_mode": "delegated-ai",
+    "evidence": "docs/process/acceptance-records.md"
+  },
+  {
+    "key": "2-4-查看个人借阅记录",
+    "from": "review",
+    "to": "done",
+    "time": "2026-11-30T16:52:32+08:00",
+    "executor": "Codex AI Integration",
+    "acceptance_mode": "delegated-ai",
+    "evidence": "docs/process/acceptance-records.md"
+  },
+  {
+    "key": "2-5-管理员查看全部借阅记录",
+    "from": "review",
+    "to": "done",
+    "time": "2026-11-30T16:52:32+08:00",
+    "executor": "Codex AI Integration",
+    "acceptance_mode": "delegated-ai",
+    "evidence": "docs/process/acceptance-records.md"
   }
 ]

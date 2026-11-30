@@ -44,12 +44,12 @@ development_status:
   1-6-管理员新增和停用馆藏副本: done
   epic-1-retrospective: optional
 
-  epic-2: in-progress
-  2-1-原子借阅一个可借馆藏副本: review
-  2-2-执行借阅上限和重复借阅规则: review
-  2-3-归还自己的馆藏副本: review
-  2-4-查看个人借阅记录: review
-  2-5-管理员查看全部借阅记录: review
+  epic-2: done
+  2-1-原子借阅一个可借馆藏副本: done
+  2-2-执行借阅上限和重复借阅规则: done
+  2-3-归还自己的馆藏副本: done
+  2-4-查看个人借阅记录: done
+  2-5-管理员查看全部借阅记录: done
   epic-2-retrospective: optional
 
   epic-3: in-progress
