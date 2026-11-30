@@ -1,0 +1,80 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+___ test_queued_student_borrowing_added_copy_completes_queue_and_frees_next ___
+
+app = <Flask 'library_app'>
+
+    def test_queued_student_borrowing_added_copy_completes_queue_and_frees_next(app):
+        copy = _single_active_copy(app)
+        borrower_id = _user_id(app)
+        queued_id = _add_student(app, "added-copy-queue")
+        next_id = _add_student(app, "added-copy-next")
+        database = app.config["DATABASE"]
+>       original_loan = borrow_copy(database, borrower_id, copy["id"], now=HELD_AT)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_reservation_completion.py:303: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+library_app\services.py:455: in borrow_copy
+    connection = connect_database(database_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+library_app\db.py:42: in connect_database
+    f"PRAGMA busy_timeout = {int(current_app.config['DATABASE_BUSY_TIMEOUT_MS'])}"
+                                 ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\werkzeug\local.py:318: in __get__
+    obj = instance._get_current_object()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _get_current_object() -> T:
+        try:
+            obj = local.get()
+        except LookupError:
+>           raise RuntimeError(unbound_message) from None
+E           RuntimeError: Working outside of application context.
+E           
+E           This typically means that you attempted to use functionality that needed
+E           the current application. To solve this, set up an application context
+E           with app.app_context(). See the documentation for more information.
+
+.venv\Lib\site-packages\werkzeug\local.py:519: RuntimeError
+______ test_queue_completion_failure_rolls_back_new_loan_and_queue_state ______
+
+app = <Flask 'library_app'>
+
+    def test_queue_completion_failure_rolls_back_new_loan_and_queue_state(app):
+        copy = _single_active_copy(app)
+        database = app.config["DATABASE"]
+        borrower_id = _user_id(app)
+        queued_id = _add_student(app, "added-copy-rollback")
+>       borrow_copy(database, borrower_id, copy["id"], now=HELD_AT)
+
+tests\test_reservation_completion.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+library_app\services.py:455: in borrow_copy
+    connection = connect_database(database_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+library_app\db.py:42: in connect_database
+    f"PRAGMA busy_timeout = {int(current_app.config['DATABASE_BUSY_TIMEOUT_MS'])}"
+                                 ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\werkzeug\local.py:318: in __get__
+    obj = instance._get_current_object()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _get_current_object() -> T:
+        try:
+            obj = local.get()
+        except LookupError:
+>           raise RuntimeError(unbound_message) from None
+E           RuntimeError: Working outside of application context.
+E           
+E           This typically means that you attempted to use functionality that needed
+E           the current application. To solve this, set up an application context
+E           with app.app_context(). See the documentation for more information.
+
+.venv\Lib\site-packages\werkzeug\local.py:519: RuntimeError
+=========================== short test summary info ===========================
+FAILED tests/test_reservation_completion.py::test_queued_student_borrowing_added_copy_completes_queue_and_frees_next
+FAILED tests/test_reservation_completion.py::test_queue_completion_failure_rolls_back_new_loan_and_queue_state
+2 failed, 15 deselected in 5.12s

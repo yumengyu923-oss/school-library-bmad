@@ -1,0 +1,58 @@
+....................FF..F.....                                           [100%]
+================================== FAILURES ===================================
+_____ test_detail_marks_held_copy_reserved_and_excludes_it_from_available _____
+
+client = <FlaskClient <Flask 'library_app'>>, app = <Flask 'library_app'>
+
+    def test_detail_marks_held_copy_reserved_and_excludes_it_from_available(client, app):
+        copy, borrower_id, loan, _ = _prepare_loan_and_queue(app)
+        with app.app_context():
+            return_loan(app.config["DATABASE"], borrower_id, loan.loan_id, now=RETURNED_AT)
+            other_available = get_db().execute(
+                "SELECT COUNT(*) FROM copies WHERE book_id = ? AND is_active = 1 AND id != ?",
+                (copy["book_id"], copy["id"]),
+            ).fetchone()[0]
+    
+        _login(client)
+        detail = client.get(f"/books/{copy['book_id']}").get_data(as_text=True)
+>       assert f'data-copy-id="{copy["id"]}" data-copy-status="reserved"' in detail
+E       assert 'data-copy-id="6" data-copy-status="reserved"' in '<!doctype html>\n<html lang="zh-CN">\n  <head>\n    <meta charset="utf-8">\n    <meta name="viewport" content="width=...           \n          </tbody>\n        </table>\n      </div>\n    \n  </article>\n\n    </main>\n  </body>\n</html>'
+
+tests\test_reservation_holds.py:173: AssertionError
+____ test_holder_personal_page_shows_barcode_and_utc_expiry_only_to_owner _____
+
+client = <FlaskClient <Flask 'library_app'>>, app = <Flask 'library_app'>
+
+    def test_holder_personal_page_shows_barcode_and_utc_expiry_only_to_owner(client, app):
+        copy, borrower_id, loan, reservations = _prepare_loan_and_queue(
+            app, queue_size=2
+        )
+        holder_id, _ = reservations[0]
+        queued_id, _ = reservations[1]
+        with app.app_context():
+            return_loan(app.config["DATABASE"], borrower_id, loan.loan_id, now=RETURNED_AT)
+    
+        _login(client, "hold-queue-0", "password")
+        holder_page = client.get("/reservations").get_data(as_text=True)
+>       assert copy["barcode"] in holder_page
+E       assert 'DEMO-003-A' in '<!doctype html>\n<html lang="zh-CN">\n  <head>\n    <meta charset="utf-8">\n    <meta name="viewport" content="width=...h1>�ҵ�ԤԼ</h1>\n    \n      <p class="empty-state">��Ŀǰû����ЧԤԼ��</p>\n    \n  </section>\n\n    </main>\n  </body>\n</html>'
+
+tests\test_reservation_holds.py:190: AssertionError
+_____________ test_admin_cannot_deactivate_copy_with_active_hold ______________
+
+app = <Flask 'library_app'>
+
+    def test_admin_cannot_deactivate_copy_with_active_hold(app):
+        copy, borrower_id, loan, _ = _prepare_loan_and_queue(app)
+        with app.app_context():
+            return_loan(app.config["DATABASE"], borrower_id, loan.loan_id, now=RETURNED_AT)
+>           with pytest.raises(Conflict, match="ԤԼ����"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE Conflict
+
+tests\test_reservation_holds.py:238: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_reservation_holds.py::test_detail_marks_held_copy_reserved_and_excludes_it_from_available
+FAILED tests/test_reservation_holds.py::test_holder_personal_page_shows_barcode_and_utc_expiry_only_to_owner
+FAILED tests/test_reservation_holds.py::test_admin_cannot_deactivate_copy_with_active_hold
+3 failed, 27 passed in 75.93s (0:01:15)

@@ -187,6 +187,7 @@ Story1.2采用oneshot规格，无单列AC；以下由冻结Intent及原6项测�
 | 7 | 学生直接访问/admin/，显示无权访问 | 07-student-admin-denied.png |
 | 8 | admin新增、编辑验收书目，新增QA-20261130-001再停用，可借数归0 | 08-admin-copy-maintenance.png |
 | 9 | admin有效/已归还/逾期筛选正确，已归还显示归还时间，逾期为空 | 09-admin-returned-record.png |
+| 10 | 重启并重新登录，管理首页显示当前馆藏维护入口说明 | 10-admin-current-copy.png |
 
 截图位于 `docs/evidence/browser/`。过期边界、5本上限、独立连接并发、故障回滚和分页等复杂断言由本轮通过测试验证，不谎称在浏览器中等待24小时或手工触发全部故障。
 

@@ -1,0 +1,60 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+generated: 11-24-2026 15:57
+last_updated: 11-26-2026 11:52
+project: 学校图书馆借阅管理系统
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output\implementation-artifacts
+development_status:
+  epic-1: in-progress
+  1-1-使用演示账户登录和退出: review
+  1-2-按角色保护管理员功能: review
+  1-3-按题名-作者或-isbn-检索书目: review
+  1-4-查看书目和馆藏副本状态: review
+  1-5-管理员新增和编辑书目: review
+  1-6-管理员新增和停用馆藏副本: review
+  epic-1-retrospective: optional
+
+  epic-2: in-progress
+  2-1-原子借阅一个可借馆藏副本: review
+  2-2-执行借阅上限和重复借阅规则: review
+  2-3-归还自己的馆藏副本: review
+  2-4-查看个人借阅记录: review
+  2-5-管理员查看全部借阅记录: review
+  epic-2-retrospective: optional
+
+  epic-3: in-progress
+  3-1-无可借副本时加入预约队列: review
+  3-2-查看并取消自己的预约: review
+  3-3-归还后为队首生成预约保留: review
+  3-4-完成预约借阅并处理过期保留: review
+  epic-3-retrospective: optional

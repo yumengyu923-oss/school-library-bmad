@@ -1,0 +1,30 @@
+name: Story or evidence task
+description: 跟踪有可验证验收标准的实现或过程任务
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 用户目标与范围
+    validations:
+      required: true
+  - type: textarea
+    id: trace
+    attributes:
+      label: FR / NFR / ADR / Story关联
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Given / When / Then验收标准
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 测试、评审、决策和状态迁移证据
+  - type: input
+    id: owner
+    attributes:
+      label: 实际负责人
+      description: 由实际执行者认领，不代填他人姓名。

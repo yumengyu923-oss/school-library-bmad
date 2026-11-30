@@ -1,0 +1,498 @@
+{
+  "files": [
+    {
+      "file": "library_app/services.py",
+      "lines": 919,
+      "functions": [
+        {
+          "name": "borrow_copy",
+          "line": 442,
+          "lines": 163
+        },
+        {
+          "name": "create_reservation",
+          "line": 685,
+          "lines": 125
+        },
+        {
+          "name": "cancel_reservation",
+          "line": 812,
+          "lines": 108
+        },
+        {
+          "name": "return_loan",
+          "line": 607,
+          "lines": 76
+        },
+        {
+          "name": "_process_expired_holds",
+          "line": 200,
+          "lines": 52
+        },
+        {
+          "name": "deactivate_copy",
+          "line": 389,
+          "lines": 51
+        },
+        {
+          "name": "update_book",
+          "line": 314,
+          "lines": 42
+        },
+        {
+          "name": "_assign_next_reservation",
+          "line": 158,
+          "lines": 40
+        },
+        {
+          "name": "create_book",
+          "line": 281,
+          "lines": 31
+        },
+        {
+          "name": "create_copy",
+          "line": 358,
+          "lines": 29
+        },
+        {
+          "name": "refresh_expired_holds",
+          "line": 254,
+          "lines": 25
+        },
+        {
+          "name": "_validate_book",
+          "line": 64,
+          "lines": 24
+        },
+        {
+          "name": "_loan_times",
+          "line": 139,
+          "lines": 10
+        },
+        {
+          "name": "_raise_lock_conflict",
+          "line": 121,
+          "lines": 8
+        },
+        {
+          "name": "_utc_timestamp",
+          "line": 131,
+          "lines": 6
+        },
+        {
+          "name": "_validate_copy",
+          "line": 96,
+          "lines": 5
+        },
+        {
+          "name": "_add_hours",
+          "line": 151,
+          "lines": 5
+        },
+        {
+          "name": "_raise_book_conflict",
+          "line": 90,
+          "lines": 4
+        },
+        {
+          "name": "_raise_copy_conflict",
+          "line": 103,
+          "lines": 4
+        },
+        {
+          "name": "_raise_active_loan_conflict",
+          "line": 109,
+          "lines": 4
+        },
+        {
+          "name": "_raise_active_reservation_conflict",
+          "line": 115,
+          "lines": 4
+        }
+      ]
+    },
+    {
+      "file": "library_app/routes.py",
+      "lines": 228,
+      "functions": [
+        {
+          "name": "borrow",
+          "line": 126,
+          "lines": 16
+        },
+        {
+          "name": "return_loan_route",
+          "line": 146,
+          "lines": 16
+        },
+        {
+          "name": "reserve_book",
+          "line": 178,
+          "lines": 16
+        },
+        {
+          "name": "cancel_reservation_route",
+          "line": 213,
+          "lines": 16
+        },
+        {
+          "name": "book_detail",
+          "line": 111,
+          "lines": 11
+        },
+        {
+          "name": "personal_reservations",
+          "line": 198,
+          "lines": 11
+        },
+        {
+          "name": "index",
+          "line": 97,
+          "lines": 10
+        },
+        {
+          "name": "_render_loans_unavailable",
+          "line": 35,
+          "lines": 9
+        },
+        {
+          "name": "_render_reservations_unavailable",
+          "line": 46,
+          "lines": 9
+        },
+        {
+          "name": "_render_reservation_not_found",
+          "line": 57,
+          "lines": 9
+        },
+        {
+          "name": "_render_copy_not_found",
+          "line": 68,
+          "lines": 9
+        },
+        {
+          "name": "_render_loan_not_found",
+          "line": 79,
+          "lines": 9
+        },
+        {
+          "name": "personal_loans",
+          "line": 166,
+          "lines": 8
+        },
+        {
+          "name": "_render_catalog_unavailable",
+          "line": 31,
+          "lines": 2
+        },
+        {
+          "name": "forbidden",
+          "line": 91,
+          "lines": 2
+        }
+      ]
+    },
+    {
+      "file": "library_app/admin.py",
+      "lines": 219,
+      "functions": [
+        {
+          "name": "new_copy",
+          "line": 160,
+          "lines": 34
+        },
+        {
+          "name": "edit_book",
+          "line": 123,
+          "lines": 33
+        },
+        {
+          "name": "new_book",
+          "line": 99,
+          "lines": 20
+        },
+        {
+          "name": "_render_book_form",
+          "line": 37,
+          "lines": 13
+        },
+        {
+          "name": "_render_copy_form",
+          "line": 82,
+          "lines": 13
+        },
+        {
+          "name": "deactivate_copy_route",
+          "line": 198,
+          "lines": 12
+        },
+        {
+          "name": "_render_copy_not_found",
+          "line": 56,
+          "lines": 9
+        },
+        {
+          "name": "_render_loans_database_error",
+          "line": 71,
+          "lines": 9
+        },
+        {
+          "name": "_form_values",
+          "line": 29,
+          "lines": 6
+        },
+        {
+          "name": "loans",
+          "line": 214,
+          "lines": 6
+        },
+        {
+          "name": "index",
+          "line": 25,
+          "lines": 2
+        },
+        {
+          "name": "_render_not_found",
+          "line": 52,
+          "lines": 2
+        },
+        {
+          "name": "_render_database_error",
+          "line": 67,
+          "lines": 2
+        }
+      ]
+    },
+    {
+      "file": "library_app/catalog.py",
+      "lines": 215,
+      "functions": [
+        {
+          "name": "get_book_detail",
+          "line": 150,
+          "lines": 66
+        },
+        {
+          "name": "search_books",
+          "line": 116,
+          "lines": 32
+        },
+        {
+          "name": "is_valid_isbn",
+          "line": 84,
+          "lines": 18
+        },
+        {
+          "name": "normalize_isbn",
+          "line": 71,
+          "lines": 6
+        },
+        {
+          "name": "normalize_page",
+          "line": 104,
+          "lines": 6
+        },
+        {
+          "name": "is_complete_isbn_query",
+          "line": 79,
+          "lines": 3
+        },
+        {
+          "name": "fold_search_text",
+          "line": 67,
+          "lines": 2
+        },
+        {
+          "name": "_escape_like_literal",
+          "line": 112,
+          "lines": 2
+        }
+      ]
+    },
+    {
+      "file": "library_app/circulation.py",
+      "lines": 188,
+      "functions": [
+        {
+          "name": "list_admin_loans",
+          "line": 94,
+          "lines": 49
+        },
+        {
+          "name": "list_personal_reservations",
+          "line": 145,
+          "lines": 44
+        },
+        {
+          "name": "list_personal_loans",
+          "line": 61,
+          "lines": 31
+        }
+      ]
+    },
+    {
+      "file": "library_app/auth.py",
+      "lines": 127,
+      "functions": [
+        {
+          "name": "login",
+          "line": 41,
+          "lines": 21
+        },
+        {
+          "name": "_safe_next",
+          "line": 25,
+          "lines": 13
+        },
+        {
+          "name": "admin_required",
+          "line": 98,
+          "lines": 12
+        },
+        {
+          "name": "student_required",
+          "line": 112,
+          "lines": 12
+        },
+        {
+          "name": "load_logged_in_user",
+          "line": 70,
+          "lines": 11
+        },
+        {
+          "name": "login_required",
+          "line": 88,
+          "lines": 8
+        },
+        {
+          "name": "wrapped_view",
+          "line": 102,
+          "lines": 6
+        },
+        {
+          "name": "wrapped_view",
+          "line": 116,
+          "lines": 6
+        },
+        {
+          "name": "wrapped_view",
+          "line": 90,
+          "lines": 4
+        },
+        {
+          "name": "logout",
+          "line": 65,
+          "lines": 3
+        },
+        {
+          "name": "_redirect_to_login",
+          "line": 83,
+          "lines": 3
+        },
+        {
+          "name": "init_app",
+          "line": 126,
+          "lines": 2
+        }
+      ]
+    },
+    {
+      "file": "library_app/db.py",
+      "lines": 126,
+      "functions": [
+        {
+          "name": "init_db",
+          "line": 59,
+          "lines": 54
+        },
+        {
+          "name": "connect_database",
+          "line": 35,
+          "lines": 10
+        },
+        {
+          "name": "init_db_command",
+          "line": 117,
+          "lines": 5
+        },
+        {
+          "name": "get_db",
+          "line": 47,
+          "lines": 4
+        },
+        {
+          "name": "close_db",
+          "line": 53,
+          "lines": 4
+        },
+        {
+          "name": "init_app",
+          "line": 124,
+          "lines": 3
+        }
+      ]
+    },
+    {
+      "file": "library_app/__init__.py",
+      "lines": 32,
+      "functions": [
+        {
+          "name": "create_app",
+          "line": 9,
+          "lines": 24
+        }
+      ]
+    },
+    {
+      "file": "library_app/domain.py",
+      "lines": 22,
+      "functions": [
+        {
+          "name": "__init__",
+          "line": 14,
+          "lines": 3
+        },
+        {
+          "name": "__init__",
+          "line": 20,
+          "lines": 3
+        }
+      ]
+    }
+  ],
+  "relative_imports": {
+    "admin": [
+      "auth",
+      "catalog",
+      "circulation",
+      "db",
+      "domain",
+      "services"
+    ],
+    "auth": [
+      "db"
+    ],
+    "catalog": [
+      "domain"
+    ],
+    "circulation": [],
+    "db": [
+      "catalog"
+    ],
+    "domain": [],
+    "routes": [
+      "auth",
+      "catalog",
+      "circulation",
+      "db",
+      "domain",
+      "services"
+    ],
+    "services": [
+      "catalog",
+      "db",
+      "domain"
+    ],
+    "__init__": []
+  }
+}

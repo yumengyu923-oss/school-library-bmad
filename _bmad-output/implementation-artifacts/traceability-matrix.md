@@ -1,6 +1,6 @@
 # 需求—架构—Story—验证追溯矩阵
 
-生成日期：2026-11-26
+生成日期：2026-11-26；本轮复核：2026-11-30
 
 本矩阵把 `PRD.md` 的 FR/NFR、`architecture.md` 的 ADR、`epics.md` 的 Story 与实际测试证据连接起来。测试名称均可在仓库中直接检索，未用“功能正常”代替可验证断言。
 
@@ -27,13 +27,13 @@
 
 ## 非功能需求覆盖
 
-| 需求 | 方法与证据 | 2026-11-26 结果 | 结论 |
+| 需求 | 方法与证据 | 2026-11-30 结果 | 结论 |
 | --- | --- | --- | --- |
 | NFR-1 并发一致性 | `test_twenty_independent_connections_compete_for_one_copy`；每个线程使用独立连接；连续执行 10 次 | 10/10 通过，每次恰好 1 个成功 | 通过 |
-| NFR-2 检索性能 | `scripts/benchmark_search.py`；临时数据库 5,000 条，预热 10 次，登录态 HTTP 测量 100 次，最近秩 p95 | p95=1.699ms，阈值≤300ms | 通过 |
+| NFR-2 检索性能 | `scripts/benchmark_search.py`；临时数据库 5,000 条，预热 10 次，登录态 HTTP 测量 100 次，最近秩 p95 | p95=2.785ms，阈值≤300ms | 通过 |
 | NFR-3 身份与数据保护 | `test_demo_passwords_are_hashed`、统一登录错误、学生越权、角色降级、删除用户、安全 404/500 | 全量测试通过 | 通过 |
 | NFR-4 可运行性 | 全新临时 Git 克隆；按 README 执行 `uv sync`、`init-db`、`flask run`；HTTP 访问 `/` | 依赖同步+初始化 2.85s；首页 302 到 `/auth/login?next=/`，最终 200 | 通过 |
-| NFR-5 可验证性 | 本矩阵、15 份 Story 规格、216 项自动化测试、性能报告、演示脚本 | FR-1～FR-16 均有测试；NFR-1～4 均有证据 | 自动化覆盖通过；人工演示待执行 |
+| NFR-5 可验证性 | 本矩阵、15 份 Story 规格、218 项自动化测试、性能报告、演示脚本 | FR-1～FR-16 均有测试；NFR-1～4 均有证据 | 自动化覆盖通过；委托AI浏览器验收已执行 |
 
 ## 评分抽查链 1：FR-3 书目检索
 
@@ -41,7 +41,7 @@
 2. **架构：** ADR-001 选服务端渲染单体；ADR-008 要求 HTTP 性能测量并记录数据量和百分位。
 3. **Story：** Story 1.3 把输入/输出矩阵、稳定排序、分页、特殊字符和安全失败翻译为验收标准。
 4. **实现：** `catalog.py` 读取派生检索列；路由保留查询参数；模板呈现分页和空状态；脚本建立隔离临时数据库。
-5. **验证：** `tests/test_catalog.py` 覆盖搜索、排序、分页、特殊字符、故障与最近秩；`search-performance-report.md` 记录 p95=1.699ms。
+5. **验证：** `tests/test_catalog.py` 覆盖搜索、排序、分页、特殊字符、故障与最近秩；`search-performance-report.md` 记录 p95=2.785ms。
 
 ## 评分抽查链 2：FR-12 归还后生成预约保留
 
@@ -54,4 +54,12 @@
 ## 说明
 
 - “通过”仅表示实现、自动化和可复现测量达标，不代替课堂人工演示。
-- 最终人工验收、实验 A 对照组和 10 分钟录屏仍由 `final-acceptance-report.md` 单独跟踪。
+- 本轮逐条AC、实验A受控复跑已完成；10分钟录屏由用户另行完成，详情由 `final-acceptance-report.md` 单独跟踪。
+
+## 2026-11-30集成与验收补充
+
+- FR-13/ADR-007/Story3.4：排队学生借到新增同书副本，同事务完成本人queued预约，避免冗余保留。`tests/test_reservation_completion.py::test_queued_student_borrowing_added_copy_completes_queue_and_frees_next` 与 `test_queue_completion_failure_rolls_back_new_loan_and_queue_state` 已通过。
+- CTX-02维护提交例外：对应原D-015与精确截止/故障回滚用例，文档已同步既有实现。
+- 全部62条AC→本轮通过测试的机器可读账位于 `docs/evidence/process/acceptance-index.json`；完整验收说明见 `docs/process/acceptance-records.md`。
+- 2026-11-30：218通过；独立连接20竞争连续10/10；检索p95=2.785ms；本轮10张截图。历史性能1.699ms保存在historical报告，不能混用环境数字。
+- 本轮技术验收执行者为委托AI，不能视作三人签名或教师课堂认可。录像明确未完成，属于用户排除项。

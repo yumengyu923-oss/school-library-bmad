@@ -2,7 +2,7 @@
 title: 学校图书馆借阅管理系统 PRD
 status: final
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-30
 ---
 
 # PRD：学校图书馆借阅管理系统

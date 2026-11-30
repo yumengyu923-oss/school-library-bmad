@@ -1,0 +1,61 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+___ test_queued_student_borrowing_added_copy_completes_queue_and_frees_next ___
+
+app = <Flask 'library_app'>
+
+    def test_queued_student_borrowing_added_copy_completes_queue_and_frees_next(app):
+        with app.app_context():
+            copy = _single_active_copy(app)
+            borrower_id = _user_id(app)
+            queued_id = _add_student(app, "added-copy-queue")
+            next_id = _add_student(app, "added-copy-next")
+            database = app.config["DATABASE"]
+            original_loan = borrow_copy(database, borrower_id, copy["id"], now=HELD_AT)
+            queued = create_reservation(database, queued_id, copy["book_id"], now=HELD_AT)
+            next_reservation = create_reservation(database, next_id, copy["book_id"], now=HELD_AT)
+            added_copy_id = create_copy(database, copy["book_id"], "ADDED-FOR-QUEUED")
+    
+            borrow_copy(database, queued_id, added_copy_id, now=BEFORE_EXPIRY)
+    
+>           assert _reservation(app, queued.reservation_id)["status"] == "completed"
+E           AssertionError: assert 'queued' == 'completed'
+E             
+E             - completed
+E             + queued
+
+tests\test_reservation_completion.py:311: AssertionError
+______ test_queue_completion_failure_rolls_back_new_loan_and_queue_state ______
+
+app = <Flask 'library_app'>
+
+    def test_queue_completion_failure_rolls_back_new_loan_and_queue_state(app):
+        with app.app_context():
+            copy = _single_active_copy(app)
+            database = app.config["DATABASE"]
+            borrower_id = _user_id(app)
+            queued_id = _add_student(app, "added-copy-rollback")
+            borrow_copy(database, borrower_id, copy["id"], now=HELD_AT)
+            queued = create_reservation(database, queued_id, copy["book_id"], now=HELD_AT)
+            added_copy_id = create_copy(database, copy["book_id"], "ADDED-ROLLBACK")
+            with app.app_context():
+                connection = get_db()
+                connection.execute("""
+                    CREATE TRIGGER fail_queued_completion
+                    BEFORE UPDATE OF status ON reservations
+                    WHEN OLD.status = 'queued' AND NEW.status = 'completed'
+                    BEGIN
+                        SELECT RAISE(ABORT, 'forced queued completion failure');
+                    END
+                """)
+                connection.commit()
+    
+>           with pytest.raises(sqlite3.IntegrityError, match="forced queued completion"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE IntegrityError
+
+tests\test_reservation_completion.py:338: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_reservation_completion.py::test_queued_student_borrowing_added_copy_completes_queue_and_frees_next
+FAILED tests/test_reservation_completion.py::test_queue_completion_failure_rolls_back_new_loan_and_queue_state
+2 failed, 15 deselected in 5.10s

@@ -1,0 +1,16 @@
+Browser tab: 2, Title: "管理首页 · 学校图书馆", URL: "http://127.0.0.1:5000/admin/".
+1 AXWebArea 管理首页 · 学校图书馆, URL: 127.0.0.1:5000/admin/
+	2 container
+		3 link Description: 学校图书馆, Value: 127.0.0.1:5000/
+		4 link Description: 管理首页, Value: 127.0.0.1:5000/admin/
+		5 text admin（管理员）
+		6 button 退出
+	7 container
+		8 heading 管理员工作台, Value: 1
+			9 text 管理员工作台
+		10 text 维护学校图书馆书目与馆藏副本，并查看全部借阅记录。副本维护入口位于书目详情页。
+		11 link Description: 新增书目, Value: 127.0.0.1:5000/admin/books/new
+		12 link Description: 检索书目并选择要编辑的记录, Value: 127.0.0.1:5000/
+		13 link Description: 查看全部借阅记录, Value: 127.0.0.1:5000/admin/loans
+
+The focused UI element is 1 AXWebArea 管理首页 · 学校图书馆, URL: 127.0.0.1:5000/admin/
