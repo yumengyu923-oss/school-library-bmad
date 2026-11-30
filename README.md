@@ -1,6 +1,6 @@
 # 学校图书馆借阅管理系统 · BMAD课程项目
 
-项目采用BMAD Method完成需求、架构、Story实施、评审与验证。当前包含3 Epic、15 Story；本轮AI技术验收已完成，录屏由用户另行完成，实验B按教师允许免做。**技术完成不代表三位学生签署、历史课堂门禁或GitHub发布已经验证。** 最终提交状态见 [SUBMISSION.md](SUBMISSION.md)。
+项目采用BMAD Method完成需求、架构、Story实施、评审与验证。当前包含3 Epic、15 Story；本轮AI技术验收已完成，录屏由用户另行完成，实验B按教师允许免做。团队成员：于孟雨（2601027179）、胡颖（2601027180）；演示由胡颖讲解。交付状态见 [SUBMISSION.md](SUBMISSION.md)。
 
 ## 快速启动
 
@@ -14,7 +14,7 @@ uv run flask --app library_app run
 
 打开 http://127.0.0.1:5000 。`init-db`可重复执行，不删除或覆盖已有业务数据。首次运行需下载依赖；本轮干净本地克隆安装、两次初始化与HTTP启动合计7.108秒（warm uv缓存），证据见 `docs/evidence/test-runs/clean-start.json`，缓存条件单独披露。
 
-本机已准备好 `.venv`，也可直接执行：
+完成依赖安装后，也可使用虚拟环境运行：
 
 ```powershell
 .\.venv\Scripts\python.exe -m flask --app library_app init-db
@@ -71,7 +71,7 @@ CI配置在 `.github/workflows/verify.yml`，覆盖Windows与Ubuntu；尚未验�
 
 ## 过程与协作
 
-- [三人分工与真实贡献边界](docs/process/team-roles.md)
+- [团队分工与真实贡献边界](docs/process/team-roles.md)
 - [接手与原始基线](docs/process/handover.md)
 - [真实历史时间线](docs/process/historical-timeline.md)
 - [本轮收尾迭代](docs/process/sprint-plan.md)
@@ -80,13 +80,13 @@ CI配置在 `.github/workflows/verify.yml`，覆盖Windows与Ubuntu；尚未验�
 - [FR/NFR→ADR→Story→测试](_bmad-output/implementation-artifacts/traceability-matrix.md)
 - [当前就绪审查](docs/process/readiness-review.md)
 
-原22次提交统一署名项目组，本轮新增提交署名Codex AI Integration。没有伪造三人历史提交、会议或签名；历史双Sprint仪式证据不足，不能由现在的整理替代。
+原22次提交统一署名项目组，本轮新增提交署名Codex AI Integration。没有伪造个人历史提交、会议或签名；历史双Sprint仪式证据不足，不能由现在的整理替代。
 
 ## 实验A与B
 
 实验A本轮使用完全相同任务和代码基线，X提供完整BMAD上下文，Y仅口述，干净会话实现后统一评审。X1轮、Y2轮；首轮无修改通过率100%对0%；等价规则命中0对2；实质ADR冲突0对0；done后返工0对0。各1样本，不作普遍/因果结论；协议搭建和共同评审器适配失误完整披露。
 
-实验B：用户最终确认老师允许免做，记为不适用，不声称完成实验；有原通知可附，未制造教师截图。
+实验B：按教师允许免做，记为不适用。
 
 ## AI使用声明
 
