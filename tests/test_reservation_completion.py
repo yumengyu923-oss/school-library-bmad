@@ -25,6 +25,17 @@ BEFORE_EXPIRY = datetime(2026, 12, 1, 23, 59, 59, tzinfo=timezone.utc)
 AT_EXPIRY = datetime(2026, 12, 2, tzinfo=timezone.utc)
 
 
+@pytest.fixture()
+def before_expiry_clock(monkeypatch):
+    """页面请求也使用场景时钟，避免测试随真实日期过期。"""
+    original_timestamp = services_module._utc_timestamp
+    monkeypatch.setattr(
+        services_module,
+        "_utc_timestamp",
+        lambda now=None: original_timestamp(BEFORE_EXPIRY if now is None else now),
+    )
+
+
 def _login(client, username: str, password: str = "password") -> None:
     response = client.post(
         "/auth/login", data={"username": username, "password": password}
@@ -152,7 +163,7 @@ def test_holder_borrows_before_expiry_and_completes_reservation(app):
     assert _active_loan_count(app, copy["id"]) == 1
 
 
-def test_only_holder_sees_borrow_action_for_reserved_copy(client, app):
+def test_only_holder_sees_borrow_action_for_reserved_copy(client, app, before_expiry_clock):
     copy, _, _, _ = _prepare_hold(app)
     _login(client, "completion-holder")
 
@@ -497,7 +508,7 @@ def test_detail_read_triggers_expiry_cleanup(client, app, monkeypatch):
     assert f'data-copy-id="{copy["id"]}" data-copy-status="available"' in detail
 
 
-def test_held_reservation_page_offers_cancel_action(client, app):
+def test_held_reservation_page_offers_cancel_action(client, app, before_expiry_clock):
     _, _, reservation, _ = _prepare_hold(app)
     _login(client, "completion-holder")
 
