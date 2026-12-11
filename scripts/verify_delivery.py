@@ -43,7 +43,8 @@ def main() -> int:
     check("15-story acceptance records", (ROOT / "docs/process/acceptance-records.md").is_file())
     for label, ok in checks:
         print(f"{'PASS' if ok else 'FAIL'} {label}")
-    print("Recording: excluded by user; historical human contributions are not synthesized.")
+    recording = ROOT / "video/讲解视频.mp4"
+    print("Recording: " + ("team video present" if recording.is_file() else "not present in this checkout"))
     return 0 if all(ok for _, ok in checks) else 1
 
 

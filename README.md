@@ -4,7 +4,7 @@
 
 ## 交付状态
 
-项目已发布至 [于孟雨的GitHub仓库](https://github.com/yumengyu923-oss/school-library-bmad)，文档修正提交 `438bb23` 已于2026-11-30成功推送。10分钟录屏待完成并添加链接；远端CI以最新提交的Actions运行结果为准。完整索引见[SUBMISSION.md](SUBMISSION.md)。
+项目已发布至 [于孟雨的GitHub仓库](https://github.com/yumengyu923-oss/school-library-bmad)。讲解视频已由团队录制，时长约9分05秒，见 [讲解视频](video/讲解视频.mp4)（可下载播放）。远端CI以最新提交的Actions运行结果为准。完整索引见[SUBMISSION.md](SUBMISSION.md)。
 
 ## 快速启动
 
@@ -71,7 +71,7 @@ CI配置在 `.github/workflows/verify.yml`，覆盖Windows与Ubuntu；尚未验�
 | 源码 + 测试 | [library_app](library_app/)、[tests](tests/)、[运行证据](docs/evidence/test-runs/) |
 | Decision Log | [27条记录](decision-log.md)，[来源审计](docs/process/decision-provenance.md) |
 | Retrospective | [项目复盘](retrospective.md)，[实验A](_bmad-output/implementation-artifacts/experiment-a-report.md) |
-| README + 演示 | 本页；[10分钟脚本](_bmad-output/implementation-artifacts/demo-script.md)；视频本轮未录制 |
+| README + 演示 | 本页；[演示脚本](_bmad-output/implementation-artifacts/demo-script.md)；[已录制的讲解视频](video/讲解视频.mp4) |
 
 ## 过程与协作
 

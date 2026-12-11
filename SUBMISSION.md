@@ -8,7 +8,7 @@
 
 团队成员：于孟雨（2601027179）、胡颖（2601027180）。于孟雨负责GitHub发布；胡颖负责GitHub内容打包整理和录屏讲解。详细职责见[团队分工](docs/process/team-roles.md)。
 
-录屏待完成并添加入口；远端CI结果需单独核对。历史课堂门禁和两次Sprint会议记录未完整归档，技术完成不替代课堂验收。
+讲解视频已由团队录制，时长约9分05秒，存放于 [video/讲解视频.mp4](video/讲解视频.mp4)；远端CI结果需单独核对。历史课堂门禁和两次Sprint会议记录未完整归档，技术完成不替代课堂验收。
 
 ## 交付复核表
 
@@ -26,11 +26,11 @@
 | 团队分工 | 两人职责及贡献归属说明 | [团队分工](docs/process/team-roles.md) |
 | GitHub发布 | 已完成；文档修正提交438bb23已推送 | [仓库](https://github.com/yumengyu923-oss/school-library-bmad) |
 | 远端CI | 配置已提供，运行结果待核对 | [CI配置](.github/workflows/verify.yml) |
-| 10分钟录屏 | 待录制与发布 | [演示脚本](_bmad-output/implementation-artifacts/demo-script.md) |
+| 讲解录屏 | 已录制，约9分05秒；视频随项目发布 | [讲解视频](video/讲解视频.mp4)、[演示脚本](_bmad-output/implementation-artifacts/demo-script.md) |
 
 ## 后续提交
 
-录屏完成后，将视频放入同一项目的Release等可访问位置，并在README添加入口。远端CI是否通过以Actions实际运行结果为准。
+视频已放入仓库video目录，README已添加入口；将视频和文档普通提交后推送即可发布。远端CI是否通过以Actions实际运行结果为准。
 
 本地已从随包bundle恢复原有main分支历史；上传时进入项目子目录，保留历史，采用普通推送，不强推。`scripts/publish.ps1`仅适用于首次发布空仓库。发布账号与历史提交作者分别记录，贡献以实际成果与提交认领。
 

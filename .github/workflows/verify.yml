@@ -5,6 +5,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  # Windows runners may otherwise use a legacy console encoding for Chinese output.
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
 jobs:
   verify:
     strategy:

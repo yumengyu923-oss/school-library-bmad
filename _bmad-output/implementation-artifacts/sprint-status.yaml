@@ -60,7 +60,8 @@ development_status:
   epic-3-retrospective: done
 acceptance_mode: delegated-ai
 acceptance_evidence: docs/process/acceptance-records.md
-recording_status: excluded-by-user
+recording_status: recorded-by-team
+recording_file: video/讲解视频.mp4
 action_items:
   - id: "epic-1-retro-item-1-核实真实成员身份-历史课堂和双sprint原始证据-不补造缺失事实"
     epic: 1
